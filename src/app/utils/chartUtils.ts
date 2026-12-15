@@ -1,3 +1,4 @@
+import { profitOf } from "./profit";
 import type { ChartData } from "chart.js";
 import type { Product } from "@/app/types";
 import { parseDate } from "./dateUtils";
@@ -9,14 +10,15 @@ export function generateChartData(products: Product[]): ChartData<"line"> {
     { date: Date; sales: number; profit: number }
   >();
 
-  for (const { saleDate, salePrice, purchasePrice } of products) {
+  for (const product of products) {
+    const { saleDate, salePrice } = product;
     const date = parseDate(saleDate);
     if (!date || salePrice == null) continue;
 
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     const month = months.get(key) ?? { date, sales: 0, profit: 0 };
     month.sales += salePrice;
-    month.profit += salePrice - purchasePrice;
+    month.profit += profitOf(product) ?? 0;
     months.set(key, month);
   }
 

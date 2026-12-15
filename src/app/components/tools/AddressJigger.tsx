@@ -1,9 +1,9 @@
 "use client";
+import { MapPin } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import ToolCard, { type ToolProps } from "./ToolCard";
 import { useCopyToClipboard } from "./useCopyToClipboard";
-import MapPinIcon from "@/app/assets/icons/tools/MapPinIcon";
 
 export default function AddressJigger({ expanded, onToggle }: ToolProps) {
   const { copy: copyToClipboard, label: copyLabel } = useCopyToClipboard();
@@ -55,7 +55,7 @@ export default function AddressJigger({ expanded, onToggle }: ToolProps) {
       description="Generate variations of an address for multiple orders"
       icon={
         <div className="text-purple-400">
-          <MapPinIcon />
+          <MapPin size={18} strokeWidth={1.75} />
         </div>
       }
       expanded={expanded}

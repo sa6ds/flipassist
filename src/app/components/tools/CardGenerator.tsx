@@ -1,9 +1,9 @@
 "use client";
+import { CreditCard } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import ToolCard, { type ToolProps } from "./ToolCard";
 import { useCopyToClipboard } from "./useCopyToClipboard";
-import CreditCardIcon from "@/app/assets/icons/tools/CreditCardIcon";
 
 export default function CardGenerator({ expanded, onToggle }: ToolProps) {
   const { copy: copyToClipboard, label: copyLabel } = useCopyToClipboard();
@@ -67,7 +67,7 @@ export default function CardGenerator({ expanded, onToggle }: ToolProps) {
       description="Generate test credit card numbers"
       icon={
         <div className="text-purple-400">
-          <CreditCardIcon />
+          <CreditCard size={18} strokeWidth={1.75} />
         </div>
       }
       expanded={expanded}

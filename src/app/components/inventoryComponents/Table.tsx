@@ -1,19 +1,13 @@
+import { Pencil, Trash2 } from "lucide-react";
 import React from "react";
-import Image from "next/image";
-import trashIcon from "@/app/assets/icons/inventory/trash.svg";
-import editIcon from "@/app/assets/icons/inventory/edit.svg";
+import CategoryIcon from "@/app/components/CategoryIcon";
 import StatusPill from "@/app/components/StatusPill";
 import type { Product } from "@/app/types";
 import { formatCurrency } from "@/app/utils/format";
+import { feesOf, profitOf } from "@/app/utils/profit";
 
 export const stockXSearchUrl = (name: string) =>
   `https://stockx.com/search?s=${encodeURIComponent(name)}`;
-
-export function profitOf(product: Product): number | null {
-  return product.salePrice != null
-    ? product.salePrice - product.purchasePrice
-    : null;
-}
 
 interface TableProps {
   filteredProducts: Product[];
@@ -65,6 +59,7 @@ const Table: React.FC<TableProps> = ({
             <th className={th}>Status</th>
             <th className={thMoney}>Purchase</th>
             <th className={thMoney}>Sale</th>
+            <th className={thMoney}>Fees</th>
             <th className={thMoney}>Profit</th>
             <th className={th}>Platform</th>
             <th className={th}>Category</th>
@@ -99,24 +94,27 @@ const Table: React.FC<TableProps> = ({
                     />
                   </td>
                 )}
-                <td className={`${td} max-w-[320px] truncate font-semibold`}>
-                  {isEditMode ? (
-                    <button
-                      className="truncate text-fg hover:text-purple-300"
-                      onClick={() => handleStartEditing(product)}
-                    >
-                      {product.name}
-                    </button>
-                  ) : (
-                    <a
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      href={stockXSearchUrl(product.name)}
-                      className="text-fg hover:text-purple-300 hover:underline"
-                    >
-                      {product.name}
-                    </a>
-                  )}
+                <td className={`${td} max-w-[340px] font-semibold`}>
+                  <div className="flex items-center gap-3">
+                    <CategoryIcon category={product.category} size="sm" />
+                    {isEditMode ? (
+                      <button
+                        className="truncate text-left text-fg hover:text-purple-300"
+                        onClick={() => handleStartEditing(product)}
+                      >
+                        {product.name}
+                      </button>
+                    ) : (
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href={stockXSearchUrl(product.name)}
+                        className="truncate text-fg hover:text-purple-300"
+                      >
+                        {product.name}
+                      </a>
+                    )}
+                  </div>
                 </td>
                 <td className={td}>{product.size}</td>
                 <td className={`${td} font-mono text-xs`}>{product.sku}</td>
@@ -130,6 +128,26 @@ const Table: React.FC<TableProps> = ({
                   {product.salePrice != null
                     ? formatCurrency(product.salePrice)
                     : "—"}
+                </td>
+                <td className={`${tdMoney} text-fg-muted`}>
+                  {product.salePrice == null
+                    ? "—"
+                    : (() => {
+                        const fees = feesOf(product);
+                        const total = fees.amount + (product.shippingCost ?? 0);
+                        return (
+                          <span
+                            title={
+                              fees.estimated
+                                ? "Estimated from the platform's standard fees. Edit the item to enter exact fees."
+                                : "Platform fees plus shipping"
+                            }
+                          >
+                            {fees.estimated && total > 0 ? "~" : ""}
+                            {formatCurrency(total)}
+                          </span>
+                        );
+                      })()}
                 </td>
                 <td
                   className={`${tdMoney} font-semibold ${
@@ -157,22 +175,14 @@ const Table: React.FC<TableProps> = ({
                       onClick={() => handleStartEditing(product)}
                       aria-label={`Edit ${product.name}`}
                     >
-                      <Image
-                        src={editIcon}
-                        alt=""
-                        className="not-highlightable w-4"
-                      />
+                      <Pencil size={14} />
                     </button>
                     <button
                       className="btn-ghost btn-sm hover:bg-red-500/10"
                       onClick={() => deleteProduct(product.id)}
                       aria-label={`Delete ${product.name}`}
                     >
-                      <Image
-                        src={trashIcon}
-                        alt=""
-                        className="not-highlightable w-4"
-                      />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 </td>

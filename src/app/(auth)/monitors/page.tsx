@@ -1,9 +1,9 @@
 "use client";
+import { Lock } from "lucide-react";
 import { useState, useCallback } from "react";
 import Header from "@/app/components/Header";
 import { TwitterTimelineEmbed } from "react-twitter-embed";
 import Link from "next/link";
-import LockIcon from "@/app/assets/icons/monitors/LockIcon";
 import { CloseIcon } from "@/app/components/icons";
 import { useUserData } from "@/app/hooks/useUserData";
 import type { Monitor } from "@/app/types";
@@ -124,7 +124,7 @@ export default function Monitors() {
           <div className="absolute inset-0 bg-bg/70 backdrop-blur-md" />
           <div className="relative z-10 flex flex-col items-center justify-center p-6 w-[90%] sm:w-full max-w-xl">
             <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-purple-500/15">
-              <LockIcon />
+              <Lock size={28} className="text-purple-300" />
             </div>
             <h2 className="mb-2 w-full text-center text-2xl font-bold text-fg">
               Monitor Updates

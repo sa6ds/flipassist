@@ -11,6 +11,10 @@ export interface Product {
   category?: ProductCategory;
   purchasePrice: number;
   salePrice?: number | null;
+  /** Platform fees paid on the sale. Missing means "estimate from platform". */
+  fees?: number | null;
+  /** What the seller paid to ship the item. */
+  shippingCost?: number | null;
   purchaseDate: string;
   saleDate?: string | null;
   dateAdded: string;

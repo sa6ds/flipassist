@@ -1,4 +1,5 @@
 "use client";
+import { Download, Plus, Upload } from "lucide-react";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -9,9 +10,6 @@ import MobileTable from "@/app/components/inventoryComponents/MobileTable";
 import ProductFormModal from "@/app/components/inventoryComponents/ProductFormModal";
 import ConfirmDeleteModal from "@/app/components/inventoryComponents/ConfirmDeleteModal";
 import DowngradeWarningModal from "@/app/components/inventoryComponents/DowngradeWarningModal";
-import DownloadIcon from "@/app/assets/icons/inventory/DownloadIcon";
-import UploadIcon from "@/app/assets/icons/inventory/UploadIcon";
-import PlusIcon from "@/app/assets/icons/inventory/PlusIcon";
 import { ItemLimitError, useInventory } from "@/app/hooks/useInventory";
 import { downloadFile, parseProductsCSV, productsToCSV } from "@/app/utils/csv";
 import { formatDate } from "@/app/utils/dateUtils";
@@ -235,7 +233,7 @@ export default function Inventory() {
         onClick={() => setShowImportExport((open) => !open)}
         aria-expanded={showImportExport}
       >
-        <DownloadIcon />
+        <Download size={15} />
         <span className="hidden sm:inline">Import/Export</span>
       </button>
       {showImportExport && (
@@ -249,14 +247,14 @@ export default function Inventory() {
               className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-fg hover:bg-white/[0.06]"
               onClick={() => fileInputRef.current?.click()}
             >
-              <UploadIcon />
+              <Upload size={15} />
               Import CSV
             </button>
             <button
               className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-fg hover:bg-white/[0.06]"
               onClick={exportToCSV}
             >
-              <DownloadIcon />
+              <Download size={15} />
               Export CSV
             </button>
           </div>
@@ -279,7 +277,7 @@ export default function Inventory() {
               onClick={() => setForm({ mode: "add" })}
               className="btn-primary"
             >
-              <PlusIcon />
+              <Plus size={15} />
               Add Product
             </button>
           </>
@@ -344,7 +342,7 @@ export default function Inventory() {
         {products.length === 0 ? (
           <div className="card mt-6 flex flex-col items-center px-6 py-16 text-center">
             <div className="mb-4 rounded-full bg-purple-500/10 p-3 text-purple-300">
-              <PlusIcon />
+              <Plus size={15} />
             </div>
             <h2 className="font-semibold text-fg">No products yet</h2>
             <p className="mt-1 max-w-sm text-sm text-fg-muted text-wrap">

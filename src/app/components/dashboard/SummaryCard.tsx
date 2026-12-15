@@ -1,8 +1,8 @@
-import type { ComponentType } from "react";
+import type { LucideIcon } from "lucide-react";
 import Tooltip from "@/app/components/Tooltip";
 
 interface SummaryCardProps {
-  icon: ComponentType<{ size?: number; className?: string }>;
+  icon: LucideIcon;
   title: string;
   value: string | number;
   tooltip: string;

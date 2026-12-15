@@ -1,8 +1,8 @@
 "use client";
+import { Ruler } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import ToolCard, { type ToolProps } from "./ToolCard";
-import StepsIcon from "@/app/assets/icons/tools/StepsIcon";
 
 type SizeCategory = "mens" | "womens";
 type SizeType = "US" | "UK" | "EU" | "CM";
@@ -84,7 +84,7 @@ export default function ShoeSizeConverter({ expanded, onToggle }: ToolProps) {
       description="Convert shoe sizes between US, UK, EU, and CM"
       icon={
         <div className="text-purple-400">
-          <StepsIcon />
+          <Ruler size={18} strokeWidth={1.75} />
         </div>
       }
       expanded={expanded}

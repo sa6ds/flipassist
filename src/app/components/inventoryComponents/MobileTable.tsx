@@ -1,11 +1,11 @@
-import Image from "next/image";
+import { Pencil, Trash2 } from "lucide-react";
 import React from "react";
-import trashIcon from "@/app/assets/icons/inventory/trash.svg";
-import editIcon from "@/app/assets/icons/inventory/edit.svg";
+import CategoryIcon from "@/app/components/CategoryIcon";
 import StatusPill from "@/app/components/StatusPill";
 import type { Product } from "@/app/types";
 import { formatCurrency } from "@/app/utils/format";
-import { profitOf, stockXSearchUrl } from "./Table";
+import { stockXSearchUrl } from "./Table";
+import { profitOf } from "@/app/utils/profit";
 
 interface Props {
   filteredProducts: Product[];
@@ -56,6 +56,7 @@ const MobileTable: React.FC<Props> = ({
                   onChange={() => handleSelectProduct(product.id)}
                 />
               )}
+              <CategoryIcon category={product.category} />
               <div className="min-w-0 flex-1">
                 {isEditMode ? (
                   <button
@@ -84,22 +85,14 @@ const MobileTable: React.FC<Props> = ({
                   onClick={() => handleStartEditing(product)}
                   aria-label={`Edit ${product.name}`}
                 >
-                  <Image
-                    src={editIcon}
-                    alt=""
-                    className="not-highlightable w-4"
-                  />
+                  <Pencil size={14} />
                 </button>
                 <button
                   className="btn-ghost btn-sm hover:bg-red-500/10"
                   onClick={() => deleteProduct(product.id)}
                   aria-label={`Delete ${product.name}`}
                 >
-                  <Image
-                    src={trashIcon}
-                    alt=""
-                    className="not-highlightable w-4"
-                  />
+                  <Trash2 size={14} />
                 </button>
               </div>
             </div>

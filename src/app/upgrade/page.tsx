@@ -1,10 +1,9 @@
 "use client";
+import { Check, X } from "lucide-react";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import { useState } from "react";
 import { User } from "firebase/auth";
-import CheckIcon from "@/app/assets/icons/upgrade/CheckIcon";
-import XIcon from "@/app/assets/icons/upgrade/XIcon";
 import { getStripe } from "@/app/utils/stripe";
 import { useUserData } from "@/app/hooks/useUserData";
 import { signInWithGoogle } from "@/lib/auth";
@@ -290,7 +289,10 @@ export default function UpgradePage() {
                   <ul className="space-y-3 mb-6">
                     {tier.features.map((feature) => (
                       <li key={feature} className="flex items-center">
-                        <CheckIcon />
+                        <Check
+                          size={16}
+                          className="mr-3 shrink-0 text-purple-300"
+                        />
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -299,7 +301,7 @@ export default function UpgradePage() {
                         key={limitation}
                         className="flex items-center text-fg-muted"
                       >
-                        <XIcon />
+                        <X size={16} className="mr-3 shrink-0 text-fg-subtle" />
                         <span>{limitation}</span>
                       </li>
                     ))}

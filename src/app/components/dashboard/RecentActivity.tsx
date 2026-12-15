@@ -1,17 +1,6 @@
 import { Product } from "@/app/types";
-import Image from "next/image";
 import StatusPill from "@/app/components/StatusPill";
-import sneakerIcon from "@/app/assets/icons/recentActivity/shoe.svg";
-import clothingIcon from "@/app/assets/icons/recentActivity/clothing.svg";
-import packageIcon from "@/app/assets/icons/recentActivity/product.svg";
-import collectibleIcon from "@/app/assets/icons/recentActivity/collectable.svg";
-
-const CATEGORY_ICONS = {
-  Sneaker: { src: sneakerIcon, alt: "Shoe Icon" },
-  Clothing: { src: clothingIcon, alt: "Shirt Icon" },
-  Collectible: { src: collectibleIcon, alt: "Collectible Icon" },
-};
-const DEFAULT_ICON = { src: packageIcon, alt: "Package Icon" };
+import CategoryIcon from "@/app/components/CategoryIcon";
 
 interface RecentActivityProps {
   products: Product[];
@@ -27,18 +16,9 @@ export const RecentActivity = ({ products }: RecentActivityProps) => (
     ) : (
       <ul className="mt-3 divide-y divide-line/[0.06]">
         {products.slice(0, 7).map((product) => {
-          const icon =
-            (product.category && CATEGORY_ICONS[product.category]) ||
-            DEFAULT_ICON;
           return (
             <li key={product.id} className="flex items-center gap-3 py-3">
-              <div className="shrink-0 rounded-lg bg-white/[0.03] p-2">
-                <Image
-                  src={icon.src}
-                  alt={icon.alt}
-                  className="not-highlightable w-5"
-                />
-              </div>
+              <CategoryIcon category={product.category} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-fg">
                   {product.name}

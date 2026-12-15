@@ -1,4 +1,5 @@
 "use client";
+import { Pencil } from "lucide-react";
 import Header from "@/app/components/Header";
 import { useState } from "react";
 import { db } from "@/lib/firebase";
@@ -11,7 +12,6 @@ import { getUserBadge } from "@/app/utils/badgeUtils";
 import ProBadge from "@/app/components/ProBadge";
 import Link from "next/link";
 import Modal from "@/app/components/Modal";
-import PencilIcon from "@/app/assets/icons/settings/PencilIcon";
 import toast from "react-hot-toast";
 import { useUserData } from "@/app/hooks/useUserData";
 import { signOutUser } from "@/lib/auth";
@@ -166,7 +166,7 @@ export default function Settings() {
                       onClick={() => setIsEditingName(true)}
                       className="ml-2"
                     >
-                      <PencilIcon />
+                      <Pencil size={14} />
                     </button>
                   )}
                 </div>

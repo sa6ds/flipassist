@@ -1,10 +1,10 @@
 "use client";
+import { Link2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import ToolCard, { type ToolProps } from "./ToolCard";
 import { useCopyToClipboard } from "./useCopyToClipboard";
 import { auth } from "@/lib/firebase";
-import LinkIcon from "@/app/assets/icons/tools/LinkIcon";
 
 export default function LinkShortener({ expanded, onToggle }: ToolProps) {
   const { copy: copyToClipboard } = useCopyToClipboard();
@@ -43,7 +43,7 @@ export default function LinkShortener({ expanded, onToggle }: ToolProps) {
       description="Shorten long URLs"
       icon={
         <div className="text-purple-400">
-          <LinkIcon />
+          <Link2 size={18} strokeWidth={1.75} />
         </div>
       }
       expanded={expanded}

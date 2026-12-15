@@ -1,6 +1,5 @@
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
-import ChevronDownIcon from "@/app/assets/icons/tools/ChevronDownIcon";
-import ChevronUpIcon from "@/app/assets/icons/tools/ChevronUpIcon";
 
 /** Props every tool gets from the tools page, which tracks the open tool. */
 export interface ToolProps {
@@ -42,7 +41,10 @@ export default function ToolCard({
           </div>
         </div>
         <div className="flex-shrink-0 text-fg-subtle">
-          {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
+          <ChevronDown
+            size={16}
+            className={`text-fg-subtle transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+          />
         </div>
       </button>
       {expanded && (

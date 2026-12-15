@@ -1,8 +1,8 @@
 "use client";
+import { Timer } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import ToolCard, { type ToolProps } from "./ToolCard";
-import ClockIcon from "@/app/assets/icons/tools/ClockIcon";
 
 export default function ProxyDelayCalculator({
   expanded,
@@ -42,7 +42,7 @@ export default function ProxyDelayCalculator({
       description="Calculate optimal delay between bot requests"
       icon={
         <div className="text-purple-400">
-          <ClockIcon />
+          <Timer size={18} strokeWidth={1.75} />
         </div>
       }
       expanded={expanded}

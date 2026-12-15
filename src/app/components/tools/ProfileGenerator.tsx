@@ -1,9 +1,9 @@
 "use client";
+import { UserRound } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import ToolCard, { type ToolProps } from "./ToolCard";
 import { useCopyToClipboard } from "./useCopyToClipboard";
-import UserIcon from "@/app/assets/icons/tools/UserIcon";
 
 export default function ProfileGenerator({ expanded, onToggle }: ToolProps) {
   const { copy: copyToClipboard, label: copyLabel } = useCopyToClipboard();
@@ -96,7 +96,7 @@ export default function ProfileGenerator({ expanded, onToggle }: ToolProps) {
       description="Generate random profiles for testing"
       icon={
         <div className="text-purple-400">
-          <UserIcon />
+          <UserRound size={18} strokeWidth={1.75} />
         </div>
       }
       expanded={expanded}

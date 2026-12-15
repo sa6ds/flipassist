@@ -15,6 +15,8 @@ const HEADERS = [
   "Purchase Date",
   "Sale Date",
   "Notes",
+  "Fees",
+  "Shipping Cost",
 ];
 
 /** Quotes a field when it contains a comma, quote or newline (RFC 4180). */
@@ -35,6 +37,8 @@ export function productsToCSV(products: Product[]): string {
     p.purchaseDate,
     p.saleDate ?? "",
     p.notes ?? "",
+    p.fees != null ? String(p.fees) : "",
+    p.shippingCost != null ? String(p.shippingCost) : "",
   ]);
   return [HEADERS, ...rows]
     .map((row) => row.map(escapeField).join(","))
@@ -91,6 +95,11 @@ const asCategory = (value: string): ProductCategory =>
     ? (value as ProductCategory)
     : null;
 
+function optionalNumber(value?: string): number | null {
+  const n = value ? parseFloat(value) : NaN;
+  return Number.isNaN(n) ? null : n;
+}
+
 /** Parses a CSV in the export format (header row first) into new products. */
 export function parseProductsCSV(text: string): Product[] {
   const today = formatDate(new Date());
@@ -111,6 +120,8 @@ export function parseProductsCSV(text: string): Product[] {
         purchaseDate,
         saleDate,
         notes,
+        fees,
+        shipping,
       ] = row.map((field) => field.trim());
       const salePrice = sale ? parseFloat(sale) : NaN;
 
@@ -128,6 +139,9 @@ export function parseProductsCSV(text: string): Product[] {
         saleDate: normalizeDate(saleDate) || null,
         dateAdded: today,
         notes: notes || null,
+        // Older exports don't have these columns; leave fees to be estimated.
+        fees: optionalNumber(fees),
+        shippingCost: optionalNumber(shipping),
       };
     });
 }

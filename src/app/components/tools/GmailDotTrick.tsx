@@ -1,9 +1,9 @@
 "use client";
+import { Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import ToolCard, { type ToolProps } from "./ToolCard";
 import { useCopyToClipboard } from "./useCopyToClipboard";
-import MailIcon from "@/app/assets/icons/tools/MailIcon";
 
 export default function GmailDotTrick({ expanded, onToggle }: ToolProps) {
   const { copy: copyToClipboard, label: copyLabel } = useCopyToClipboard();
@@ -42,7 +42,7 @@ export default function GmailDotTrick({ expanded, onToggle }: ToolProps) {
       description="Generate Gmail variations using the dot trick"
       icon={
         <div className="text-purple-400">
-          <MailIcon />
+          <Mail size={18} strokeWidth={1.75} />
         </div>
       }
       expanded={expanded}

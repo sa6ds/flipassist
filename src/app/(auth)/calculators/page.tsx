@@ -7,7 +7,7 @@ import {
   EBAY_CATEGORIES,
   GOAT_LOCATION_FEES,
   PLATFORMS,
-} from "./fees";
+} from "@/app/utils/fees";
 import { DollarIcon } from "@/app/components/icons";
 import { formatCurrency } from "@/app/utils/format";
 

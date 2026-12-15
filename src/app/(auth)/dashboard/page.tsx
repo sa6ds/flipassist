@@ -15,6 +15,7 @@ import WelcomeProModal from "@/app/components/WelcomeProModal";
 import { generateChartData } from "@/app/utils/chartUtils";
 import { dateValue } from "@/app/utils/dateUtils";
 import { formatCurrency } from "@/app/utils/format";
+import { profitOf } from "@/app/utils/profit";
 import { useUserData } from "@/app/hooks/useUserData";
 import type { Product } from "@/app/types";
 
@@ -35,7 +36,7 @@ export default function Dashboard() {
         inventoryValue += p.purchasePrice;
       } else {
         sales += p.salePrice;
-        profit += p.salePrice - p.purchasePrice;
+        profit += profitOf(p) ?? 0;
       }
     }
     return { count: products.length, inventoryValue, sales, profit };
@@ -151,7 +152,7 @@ export default function Dashboard() {
                   ? "positive"
                   : "default"
             }
-            tooltip="Revenue from sales minus what you paid for those items."
+            tooltip="Sales minus what you paid, platform fees and shipping. Fees are estimated for items where you didn't enter them."
           />
         </div>
 
