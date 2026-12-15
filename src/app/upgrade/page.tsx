@@ -36,11 +36,7 @@ const tiers = [
       "Reselling tools",
       "Up to 15 inventory items",
     ],
-    limitations: [
-      "No inventory export/import",
-      "No access to monitors",
-      "Standard support only",
-    ],
+    limitations: ["No inventory export/import", "Standard support only"],
   },
   {
     name: "Pro",
@@ -50,7 +46,6 @@ const tiers = [
       "Everything in Free, plus:",
       "Unlimited inventory items",
       "Inventory export/import",
-      "Access to monitors page",
       "Priority support & feature requests",
     ],
   },

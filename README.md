@@ -3,7 +3,7 @@
 [![Twitter](https://img.shields.io/badge/flipassist-black?logo=x&style=flat-square)](https://twitter.com/flipassist)
 [![Discord](https://img.shields.io/badge/flipassist.app-7289DA?logo=discord&style=flat-square)](https://discord.gg/ewTSMprYdg)
 
-flipassist is a full-stack web application tailored for resellers, streamlining inventory management and maximizing profitability. It provides a comprehensive dashboard, inventory management system, advanced calculators, reseller tools, and real-time monitors for Twitter pages. With flipassist, resellers can gain real-time insights into their business performance, optimize pricing strategies, and enhance profitability.
+flipassist is a full-stack web application tailored for resellers, streamlining inventory management and maximizing profitability. It provides a comprehensive dashboard, inventory management system, advanced calculators, and reseller tools. With flipassist, resellers can gain real-time insights into their business performance, optimize pricing strategies, and enhance profitability.
 
 
 https://github.com/user-attachments/assets/4a73ebc9-6ad3-4aa8-bb05-0b1ed3bd61ab
@@ -21,7 +21,6 @@ View the site live at [flipassist.app](https://www.flipassist.app/).
 
 - **Reseller Tools:** The tools tab provides reseller tools such as Address Jigger, Gmail Dot trick, and proxy delay calculator. These tools empower users to optimize their workflow and maximize efficiency in their reselling operations.
 
-- **Real-Time Monitors:** The monitors tab offers real-time monitors for reseller Twitter pages. Users receive instant notifications on new product releases, giving them a competitive edge in securing high-demand items.
 
 ## Tech Stack
 

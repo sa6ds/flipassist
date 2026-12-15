@@ -1,5 +1,4 @@
 import {
-  ActivityIcon,
   ArchiveIcon,
   CalculatorIcon,
   GridIcon,
@@ -27,12 +26,6 @@ export const SidebarData = [
     new: false,
   },
   { title: "Tools", icon: <ToolIcon size={16} />, path: "/tools", new: true },
-  {
-    title: "Monitors",
-    icon: <ActivityIcon size={16} />,
-    path: "/monitors",
-    new: false,
-  },
   {
     title: "Settings",
     icon: <SlidersIcon size={16} />,

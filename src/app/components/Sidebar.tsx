@@ -115,7 +115,7 @@ function Sidebar() {
           >
             <p className="text-[13px] font-semibold text-fg">Upgrade to Pro</p>
             <p className="mt-0.5 text-xs text-fg-muted">
-              Unlimited items, CSV import and monitors.
+              Unlimited items and CSV import/export.
             </p>
           </Link>
         )}

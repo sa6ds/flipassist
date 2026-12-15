@@ -36,8 +36,3 @@ export interface UserDoc {
   stripeCustomerId?: string | null;
   downgradeDate?: string;
 }
-
-export interface Monitor {
-  name: string;
-  twitter: string;
-}

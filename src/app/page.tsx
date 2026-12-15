@@ -139,7 +139,6 @@ export default function Home() {
     "Everything in Free",
     "Unlimited inventory items",
     "Inventory import & export",
-    "Access to monitors",
     "Priority support & feature requests",
   ];
 
@@ -161,7 +160,7 @@ export default function Home() {
             <span className="rounded-full bg-purple-500/15 px-2 py-0.5 font-semibold text-purple-300">
               New
             </span>
-            Monitors, tools and fee calculators in one place
+            Profit tracking that includes platform fees
             <span aria-hidden="true">→</span>
           </Link>
 
