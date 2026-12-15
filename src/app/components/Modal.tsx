@@ -1,7 +1,12 @@
 "use client";
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
-/** Centered dialog with a dimmed backdrop. Closes on Escape or backdrop click. */
+/**
+ * Centered dialog with a dimmed backdrop. Closes on Escape or backdrop click.
+ * Rendered into <body>: the page's fade-in animation would otherwise make
+ * `fixed` center it on the whole page instead of the visible screen.
+ */
 export default function Modal({
   onClose,
   children,
@@ -17,7 +22,7 @@ export default function Modal({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -51,6 +56,7 @@ export default function Modal({
         </button>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -1,6 +1,25 @@
 import { NextResponse } from "next/server";
+import Stripe from "stripe";
 import { adminAuth, adminDB } from "@/lib/firebase-admin";
 import { stripe, ALLOWED_PRICE_IDS } from "@/lib/stripe";
+
+/** The saved customer ID, if Stripe still has that customer. It can be missing
+ *  when it was deleted, or was created in Stripe's test mode. */
+async function findCustomer(customerId?: string | null) {
+  if (!customerId) return null;
+  try {
+    const customer = await stripe.customers.retrieve(customerId);
+    return customer.deleted ? null : customer.id;
+  } catch (error) {
+    if (
+      error instanceof Stripe.errors.StripeError &&
+      error.code === "resource_missing"
+    ) {
+      return null;
+    }
+    throw error;
+  }
+}
 
 export async function POST(req: Request) {
   try {
@@ -14,7 +33,7 @@ export async function POST(req: Request) {
     const userRef = adminDB.collection("users").doc(userId);
     const userData = (await userRef.get()).data();
 
-    let customerId: string | undefined = userData?.stripeCustomerId;
+    let customerId = await findCustomer(userData?.stripeCustomerId);
 
     if (!customerId) {
       const customer = await stripe.customers.create({
@@ -39,7 +58,7 @@ export async function POST(req: Request) {
     console.error("Error creating checkout session:", error);
     return NextResponse.json(
       { error: "Error creating checkout session" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
