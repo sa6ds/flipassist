@@ -3,8 +3,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowUpRight, LogOut, Menu, X } from "lucide-react";
+import { ArrowUpRight, LogOut, Menu, Search, X } from "lucide-react";
 import { SidebarData } from "./SidebarData";
+import CommandPalette from "./CommandPalette";
 import Logo from "./Logo";
 import { FREE_ITEM_LIMIT } from "@/app/constants";
 import { useUserData } from "@/app/hooks/useUserData";
@@ -15,6 +16,7 @@ function Sidebar() {
   const pathname = usePathname();
   const { user, userData, isPro, loading } = useUserData();
   const [isOpen, setIsOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const itemCount = userData?.products?.length ?? 0;
 
   // Close the mobile drawer whenever the route changes.
@@ -28,6 +30,25 @@ function Sidebar() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen]);
+
+  // Cmd+K / Ctrl+K toggles quick search, unless another dialog is open.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey))
+        return;
+      event.preventDefault();
+      setIsSearchOpen(
+        (open) => !open && !document.querySelector('[role="dialog"]'),
+      );
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const openSearch = () => {
+    setIsOpen(false);
+    setIsSearchOpen(true);
+  };
 
   const handleLogout = async () => {
     try {
@@ -53,6 +74,13 @@ function Sidebar() {
         <div className="ml-2">
           <Logo />
         </div>
+        <button
+          className="btn-ghost -mr-2 ml-auto h-10 w-10 p-0"
+          onClick={openSearch}
+          aria-label="Search"
+        >
+          <Search size={18} aria-hidden="true" />
+        </button>
       </div>
 
       {/* `invisible` keeps the closed mobile drawer out of the tab order. */}
@@ -71,6 +99,15 @@ function Sidebar() {
             <X size={18} aria-hidden="true" />
           </button>
         </div>
+
+        <button
+          onClick={openSearch}
+          className="mx-3 mb-2 mt-1 flex h-9 shrink-0 items-center gap-2.5 rounded-lg border border-line/[0.08] bg-white/[0.03] px-2.5 text-[13px] text-fg-muted transition-colors hover:border-line/[0.14] hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/60"
+        >
+          <Search size={15} aria-hidden="true" />
+          Search
+          <kbd className="kbd ml-auto hidden md:inline-flex">⌘K</kbd>
+        </button>
 
         <nav
           aria-label="Main"
@@ -193,6 +230,13 @@ function Sidebar() {
           </div>
         )}
       </aside>
+
+      {isSearchOpen && (
+        <CommandPalette
+          products={userData?.products ?? []}
+          onClose={() => setIsSearchOpen(false)}
+        />
+      )}
 
       {isOpen && (
         <div

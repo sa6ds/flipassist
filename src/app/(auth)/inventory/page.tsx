@@ -3,6 +3,7 @@ import { Download, Plus, Upload } from "lucide-react";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-hot-toast";
 import Header from "@/app/components/Header";
 import Table from "@/app/components/inventoryComponents/Table";
@@ -87,6 +88,8 @@ function showLimitReachedToast() {
 }
 
 export default function Inventory() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const {
     products,
     isPro,
@@ -116,6 +119,22 @@ export default function Inventory() {
   useEffect(() => {
     if (isOverLimit) setShowDowngradeWarning(true);
   }, [isOverLimit]);
+
+  // Quick search and the setup guide link here with ?add=1 or ?item=<id>.
+  const wantsAdd = searchParams.get("add") === "1";
+  const wantedItemId = searchParams.get("item");
+  useEffect(() => {
+    if (wantsAdd) {
+      setForm({ mode: "add" });
+    } else if (wantedItemId) {
+      const product = products.find((p) => p.id === wantedItemId);
+      if (!product) return; // still loading, or deleted
+      setForm({ mode: "edit", product });
+    } else {
+      return;
+    }
+    router.replace("/inventory", { scroll: false });
+  }, [wantsAdd, wantedItemId, products, router]);
 
   const filteredProducts = useMemo(() => {
     const search = searchWord.toLowerCase();
@@ -457,6 +476,7 @@ export default function Inventory() {
 
       {form && (
         <ProductFormModal
+          key={form.mode === "edit" ? form.product.id : "new"}
           product={form.mode === "edit" ? form.product : undefined}
           onClose={() => setForm(null)}
           onSubmit={handleSubmitProduct}

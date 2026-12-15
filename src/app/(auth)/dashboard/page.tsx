@@ -10,6 +10,7 @@ import {
   PackageIcon,
   TagIcon,
 } from "@/app/components/icons";
+import { SetupGuide } from "@/app/components/dashboard/SetupGuide";
 import Header from "@/app/components/Header";
 import WelcomeProModal from "@/app/components/WelcomeProModal";
 import { generateChartData } from "@/app/utils/chartUtils";
@@ -43,7 +44,7 @@ function Metric({
 }
 
 export default function Dashboard() {
-  const { userData } = useUserData();
+  const { userData, loading } = useUserData();
   const products = userData?.products ?? NO_PRODUCTS;
   const expenses = userData?.expenses ?? NO_EXPENSES;
   const [range, setRange] = useState<RangeId>("all");
@@ -162,6 +163,7 @@ export default function Dashboard() {
         }
       />
       <div className="mx-5 sm:mx-8 my-8 space-y-6">
+        {!loading && <SetupGuide products={products} expenses={expenses} />}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
             icon={DollarIcon}
