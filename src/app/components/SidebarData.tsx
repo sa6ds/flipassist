@@ -9,34 +9,22 @@ import {
 
 export const SidebarData = [
   {
-    title: "Dashboard",
-    icon: <GridIcon size={16} />,
-    path: "/dashboard",
-    new: false,
+    heading: "Workspace",
+    items: [
+      { title: "Dashboard", Icon: GridIcon, path: "/dashboard" },
+      { title: "Inventory", Icon: ArchiveIcon, path: "/inventory" },
+      { title: "Finances", Icon: FinancesIcon, path: "/finances" },
+    ],
   },
   {
-    title: "Inventory",
-    icon: <ArchiveIcon size={16} />,
-    path: "/inventory",
-    new: false,
+    heading: "Toolkit",
+    items: [
+      { title: "Calculators", Icon: CalculatorIcon, path: "/calculators" },
+      { title: "Tools", Icon: ToolIcon, path: "/tools" },
+    ],
   },
   {
-    title: "Finances",
-    icon: <FinancesIcon size={16} />,
-    path: "/finances",
-    new: true,
-  },
-  {
-    title: "Calculators",
-    icon: <CalculatorIcon size={16} />,
-    path: "/calculators",
-    new: false,
-  },
-  { title: "Tools", icon: <ToolIcon size={16} />, path: "/tools", new: false },
-  {
-    title: "Settings",
-    icon: <SlidersIcon size={16} />,
-    path: "/settings",
-    new: false,
+    heading: "Account",
+    items: [{ title: "Settings", Icon: SlidersIcon, path: "/settings" }],
   },
 ];

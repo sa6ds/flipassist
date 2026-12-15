@@ -3,19 +3,31 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { ArrowUpRight, LogOut, Menu, X } from "lucide-react";
 import { SidebarData } from "./SidebarData";
 import Logo from "./Logo";
+import { FREE_ITEM_LIMIT } from "@/app/constants";
 import { useUserData } from "@/app/hooks/useUserData";
 import { signOutUser } from "@/lib/auth";
 
 function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, isPro } = useUserData();
+  const { user, userData, isPro, loading } = useUserData();
   const [isOpen, setIsOpen] = useState(false);
+  const itemCount = userData?.products?.length ?? 0;
 
   // Close the mobile drawer whenever the route changes.
   useEffect(() => setIsOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
 
   const handleLogout = async () => {
     try {
@@ -31,146 +43,155 @@ function Sidebar() {
       {/* Mobile top bar */}
       <div className="sticky top-0 z-40 flex h-14 items-center border-b border-line/[0.06] bg-bg/80 px-4 backdrop-blur-xl md:hidden">
         <button
-          className="btn-ghost -ml-2 h-9 w-9 p-0"
+          className="btn-ghost -ml-2 h-10 w-10 p-0"
           onClick={() => setIsOpen(true)}
           aria-label="Open menu"
+          aria-expanded={isOpen}
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
+          <Menu size={18} aria-hidden="true" />
         </button>
         <div className="ml-2">
-          <Logo href="/dashboard" />
+          <Logo />
         </div>
       </div>
 
+      {/* `invisible` keeps the closed mobile drawer out of the tab order. */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[240px] flex-col border-r border-line/[0.06] bg-bg transition-transform duration-300 ease-out md:translate-x-0 ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 flex w-[240px] flex-col border-r border-line/[0.06] bg-bg transition-[transform,visibility] duration-300 ease-out md:visible md:translate-x-0 ${
+          isOpen ? "visible translate-x-0" : "invisible -translate-x-full"
         }`}
       >
-        <div className="flex h-16 items-center px-5">
-          <Logo href="/dashboard" />
-          {isPro && (
-            <span className="pill ml-auto bg-purple-500/15 text-purple-200 ring-purple-400/30">
-              Pro
-            </span>
-          )}
+        <div className="flex h-16 shrink-0 items-center justify-between pl-5 pr-3">
+          <Logo />
+          <button
+            className="btn-ghost h-10 w-10 p-0 md:hidden"
+            onClick={() => setIsOpen(false)}
+            aria-label="Close menu"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
         </div>
 
-        <p className="eyebrow px-5 pb-2 pt-4">Workspace</p>
-        <nav className="flex-1 overflow-y-auto px-3">
-          <ul className="space-y-0.5">
-            {SidebarData.map((item) => {
-              const active = pathname === item.path;
-              return (
-                <li key={item.path}>
-                  <Link
-                    href={item.path}
-                    aria-current={active ? "page" : undefined}
-                    className={`group relative flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-semibold transition-colors ${
-                      active
-                        ? "bg-white/[0.06] text-fg"
-                        : "text-fg-muted hover:bg-white/[0.03] hover:text-fg"
-                    }`}
-                  >
-                    {active && (
-                      <span className="absolute -left-3 h-4 w-[3px] rounded-r-full bg-purple-500 shadow-[0_0_12px_rgb(168_85_247)]" />
-                    )}
-                    <span
-                      className={
-                        active
-                          ? "text-purple-300"
-                          : "text-fg-subtle group-hover:text-fg-muted"
-                      }
-                    >
-                      {item.icon}
-                    </span>
-                    {item.title}
-                    {item.new && (
-                      <span className="pill ml-auto bg-purple-500/10 px-1.5 text-[10px] text-purple-300 ring-purple-500/20">
-                        New
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <nav
+          aria-label="Main"
+          className="min-h-0 flex-1 space-y-6 overflow-y-auto px-3 pb-4 pt-3"
+        >
+          {SidebarData.map(({ heading, items }) => (
+            <div key={heading}>
+              <p className="px-2.5 pb-1.5 text-xs font-semibold text-fg-subtle">
+                {heading}
+              </p>
+              <ul className="space-y-0.5">
+                {items.map(({ title, Icon, path }) => {
+                  const active = pathname === path;
+                  return (
+                    <li key={path}>
+                      <Link
+                        href={path}
+                        aria-current={active ? "page" : undefined}
+                        className={`group flex h-10 items-center gap-3 rounded-lg px-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/60 md:h-9 ${
+                          active
+                            ? "bg-purple-500/[0.12] text-fg"
+                            : "text-fg-muted hover:bg-white/[0.04] hover:text-fg"
+                        }`}
+                      >
+                        <Icon
+                          size={17}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                          className={`shrink-0 transition-colors ${
+                            active
+                              ? "text-purple-300"
+                              : "text-fg-subtle group-hover:text-fg-muted"
+                          }`}
+                        />
+                        {title}
+                        {path === "/inventory" && itemCount > 0 && (
+                          <span
+                            className={`ml-auto text-xs tabular-nums ${
+                              active ? "text-purple-200" : "text-fg-subtle"
+                            }`}
+                          >
+                            {itemCount}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
-        {!isPro && user && (
+        {/* Wait for the plan to load so Pro users never see this flash. */}
+        {!loading && user && !isPro && (
           <Link
             href="/upgrade"
-            className="group mx-3 mb-3 rounded-lg border border-purple-500/20 bg-gradient-to-b from-purple-500/10 to-transparent p-3 transition-colors hover:border-purple-500/40"
+            className="group mx-3 mb-3 shrink-0 rounded-lg border border-line/[0.08] bg-surface p-3 transition-colors hover:border-purple-500/40"
           >
-            <p className="text-[13px] font-semibold text-fg">Upgrade to Pro</p>
-            <p className="mt-0.5 text-xs text-fg-muted">
-              Unlimited items and CSV import/export.
+            <div className="flex items-center justify-between text-xs text-fg-muted">
+              <span>Free plan</span>
+              <span className="tabular-nums">
+                {itemCount} of {FREE_ITEM_LIMIT} items
+              </span>
+            </div>
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/[0.08]">
+              <div
+                className="h-full rounded-full bg-purple-500"
+                style={{
+                  width: `${Math.min(100, (itemCount / FREE_ITEM_LIMIT) * 100)}%`,
+                }}
+              />
+            </div>
+            <p className="mt-3 flex items-center justify-between text-[13px] font-semibold text-fg">
+              Upgrade to Pro
+              <ArrowUpRight
+                size={15}
+                aria-hidden="true"
+                className="text-fg-subtle transition-colors group-hover:text-purple-300"
+              />
             </p>
           </Link>
         )}
 
-        <div className="flex items-center gap-3 border-t border-line/[0.06] px-4 py-3">
-          {user ? (
-            <>
-              {user.photoURL ? (
-                <Image
-                  src={user.photoURL}
-                  className="h-7 w-7 rounded-full ring-1 ring-line/10"
-                  width={28}
-                  height={28}
-                  alt=""
-                />
-              ) : (
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-purple-500/20 text-xs font-bold text-purple-200">
-                  {user.displayName?.[0] ?? "?"}
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-semibold text-fg">
-                  {user.displayName}
-                </p>
-                <p className="truncate text-[11px] text-fg-subtle">
-                  {user.email}
-                </p>
-              </div>
-              <button
-                className="btn-ghost h-8 w-8 p-0"
-                onClick={handleLogout}
-                title="Sign out"
-                aria-label="Sign out"
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+        {user && (
+          <div className="flex shrink-0 items-center gap-2.5 border-t border-line/[0.06] py-3 pl-4 pr-3">
+            {user.photoURL ? (
+              <Image
+                src={user.photoURL}
+                className="h-8 w-8 shrink-0 rounded-full ring-1 ring-line/10"
+                width={32}
+                height={32}
+                alt=""
+              />
+            ) : (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-500/20 text-xs font-bold text-purple-200">
+                {(user.displayName ?? user.email)?.[0]?.toUpperCase() ?? "?"}
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-semibold text-fg">
+                {user.displayName ?? user.email}
+              </p>
+              {!loading && (
+                <p
+                  className={`text-xs ${isPro ? "text-purple-300" : "text-fg-subtle"}`}
                 >
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
-                </svg>
-              </button>
-            </>
-          ) : (
-            <Link href="/" className="text-[13px] text-fg-muted">
-              You are logged out
-            </Link>
-          )}
-        </div>
+                  {isPro ? "Pro plan" : "Free plan"}
+                </p>
+              )}
+            </div>
+            <button
+              className="btn-ghost h-9 w-9 shrink-0 p-0"
+              onClick={handleLogout}
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </aside>
 
       {isOpen && (

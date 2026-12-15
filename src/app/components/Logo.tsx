@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-/** flipassist mark + wordmark. */
-export default function Logo({ href = "/" }: { href?: string }) {
+/** flipassist mark + wordmark. Always links to the homepage. */
+export default function Logo() {
   return (
-    <Link href={href} className="group flex items-center gap-2.5">
+    <Link href="/" className="group flex items-center gap-2.5">
       <span className="relative flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-b from-purple-400 to-purple-700 shadow-[0_0_0_1px_rgb(192_132_252/0.4),0_6px_20px_-6px_rgb(147_51_234/0.8)]">
         <svg
           xmlns="http://www.w3.org/2000/svg"
