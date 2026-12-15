@@ -84,10 +84,10 @@
     @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-subtle;
   }
   .text-gradient {
-    @apply bg-gradient-to-b from-white via-white to-white/50 bg-clip-text text-transparent;
+    @apply bg-gradient-to-b from-white via-white to-white/50 bg-clip-text text-transparent pb-[0.12em];
   }
   .text-gradient-brand {
-    @apply bg-gradient-to-r from-purple-300 via-fuchsia-300 to-purple-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-purple-300 via-fuchsia-300 to-purple-400 bg-clip-text text-transparent pb-[0.12em];
   }
 }
 
