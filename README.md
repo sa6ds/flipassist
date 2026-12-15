@@ -3,7 +3,7 @@
 [![Twitter](https://img.shields.io/badge/flipassist-black?logo=x&style=flat-square)](https://twitter.com/flipassist)
 [![Discord](https://img.shields.io/badge/flipassist.app-7289DA?logo=discord&style=flat-square)](https://discord.gg/ewTSMprYdg)
 
-flipassist is a full-stack web application tailored for resellers, streamlining inventory management and maximizing profitability. It provides a comprehensive dashboard, inventory management system, advanced calculators, reseller tools, and real-time monitors for Twitter pages. With flipassist, resellers can gain real-time insights into their business performance, optimize pricing strategies, and enhance profitability.
+flipassist is a full-stack web application tailored for resellers, streamlining inventory management and maximizing profitability. It provides a comprehensive dashboard, inventory management system, advanced calculators, and reseller tools. With flipassist, resellers can gain real-time insights into their business performance, optimize pricing strategies, and enhance profitability.
 
 
 https://github.com/user-attachments/assets/4a73ebc9-6ad3-4aa8-bb05-0b1ed3bd61ab
@@ -21,7 +21,6 @@ View the site live at [flipassist.app](https://www.flipassist.app/).
 
 - **Reseller Tools:** The tools tab provides reseller tools such as Address Jigger, Gmail Dot trick, and proxy delay calculator. These tools empower users to optimize their workflow and maximize efficiency in their reselling operations.
 
-- **Real-Time Monitors:** The monitors tab offers real-time monitors for reseller Twitter pages. Users receive instant notifications on new product releases, giving them a competitive edge in securing high-demand items.
 
 ## Tech Stack
 
@@ -63,6 +62,17 @@ To run flipassist locally, follow these steps:
 6. Access flipassist in your browser at `http://localhost:3000`.
 
 
+### Demo mode
+
+To try the app with made-up data and no configuration of your own accounts, run:
+
+```shell
+npm run dev:demo
+```
+
+This starts local Firebase emulators (Java 21 or newer required) and the app at `http://localhost:3000`. Click **Log in** and pick **Alex Demo** (Pro, with items) or **Sam New** (an empty free account). Nothing touches the real database, and the data resets each time you stop it. Stop `npm run dev` first. Stripe checkout doesn't work in this mode.
+
+
 ## Configuration
 
 To configure flipassist, you need to set up the following environment variables:
@@ -78,20 +88,20 @@ These variables should be obtained from your Firebase project settings:
 - `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`: Messaging Sender ID of your Firebase project.
 - `NEXT_PUBLIC_FIREBASE_APP_ID`: App ID of your Firebase project.
 - `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID`: Measurement ID of your Firebase project.
-- `NEXT_PUBLIC_FIREBASE_ADMIN_CLIENT_EMAIL`: Admin Client Email of your Firebase project.
-- `NEXT_PUBLIC_FIREBASE_ADMIN_PRIVATE_KEY`: Admin Private Key of your Firebase project.
+- `FIREBASE_ADMIN_CLIENT_EMAIL`: Admin Client Email of your Firebase project.
+- `FIREBASE_ADMIN_PRIVATE_KEY`: Admin Private Key of your Firebase project.
 
 #### TinyURL Configuration
 
-- `NEXT_PUBLIC_TINY_URL_API_KEY`: API Key for the TinyURL service.
+- `TINY_URL_API_KEY`: API Key for the TinyURL service.
 
 #### Stripe Configuration
 
 These variables should be obtained from your Stripe account:
 
 - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`: Publishable Key for your Stripe account.
-- `NEXT_PUBLIC_STRIPE_SECRET_KEY`: Secret Key for your Stripe account.
-- `NEXT_PUBLIC_STRIPE_WEBHOOK_SECRET`: Webhook Secret for Stripe events.
+- `STRIPE_SECRET_KEY`: Secret Key for your Stripe account.
+- `STRIPE_WEBHOOK_SECRET`: Webhook Secret for Stripe events.
 - `NEXT_PUBLIC_STRIPE_MONTHLY_PRICE_ID`: Price ID for the monthly subscription in Stripe.
 - `NEXT_PUBLIC_STRIPE_YEARLY_PRICE_ID`: Price ID for the yearly subscription in Stripe.
 

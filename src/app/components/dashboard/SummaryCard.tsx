@@ -1,25 +1,42 @@
-import { Tooltip } from "@mui/material";
+import type { LucideIcon } from "lucide-react";
+import Tooltip from "@/app/components/Tooltip";
 
 interface SummaryCardProps {
-  icon: any;
+  icon: LucideIcon;
   title: string;
   value: string | number;
   tooltip: string;
+  tone?: "default" | "positive" | "negative";
 }
+
+const VALUE_TONE = {
+  default: "text-fg",
+  positive: "text-emerald-400",
+  negative: "text-red-400",
+};
 
 export const SummaryCard = ({
   icon: Icon,
   title,
   value,
   tooltip,
+  tone = "default",
 }: SummaryCardProps) => (
-  <div className="mb-5 w-full rounded-md bg-white px-4 py-4 shadow-md">
-    <div className="flex pt-1">
-      <Icon sx={{ fontSize: 32 }} className="mt-0.5" />
+  <div className="card card-hover p-5">
+    <div className="flex items-center justify-between">
       <Tooltip title={tooltip}>
-        <p className="ml-auto text-3xl text-slate-900 font-bold">{value}</p>
+        <h2 className="cursor-help text-[13px] font-semibold text-fg-muted underline decoration-line/20 decoration-dotted underline-offset-4">
+          {title}
+        </h2>
       </Tooltip>
+      <div className="rounded-md border border-line/[0.08] bg-white/[0.03] p-1.5 text-fg-subtle">
+        <Icon size={14} />
+      </div>
     </div>
-    <h2 className="mt-8 text-xl">{title}</h2>
+    <p
+      className={`mt-4 text-[28px] font-bold leading-none tabular-nums tracking-tight ${VALUE_TONE[tone]}`}
+    >
+      {value}
+    </p>
   </div>
 );

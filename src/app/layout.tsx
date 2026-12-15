@@ -49,9 +49,19 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="m-0 bg-slate-50 top-full font-medium text-slate-700">
+      <body className="m-0 min-h-screen bg-bg font-medium text-fg">
         {children}
-        <Toaster position="bottom-right" />
+        <Toaster
+          position="bottom-right"
+          toastOptions={{
+            style: {
+              background: "rgb(23 23 27)",
+              color: "rgb(240 240 243)",
+              border: "1px solid rgb(255 255 255 / 0.08)",
+              fontSize: "13px",
+            },
+          }}
+        />
         <GoogleAnalytics gaId="G-8MS547E0RB" />
       </body>
     </html>

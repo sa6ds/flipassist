@@ -1,90 +1,68 @@
 "use client";
-import { Product } from "@/app/types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Chart from "chart.js/auto";
 import { SummaryCard } from "@/app/components/dashboard/SummaryCard";
 import { RecentActivity } from "@/app/components/dashboard/RecentActivity";
-import InventoryOutlinedIcon from "@mui/icons-material/InventoryOutlined";
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
-import SavingsOutlinedIcon from "@mui/icons-material/SavingsOutlined";
-import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
+import {
+  DollarIcon,
+  FinancesIcon,
+  PackageIcon,
+  TagIcon,
+} from "@/app/components/icons";
+import { SetupGuide } from "@/app/components/dashboard/SetupGuide";
 import Header from "@/app/components/Header";
-import { generateChartData } from "@/app/utils/chartUtils";
-import { Chart, ChartConfiguration } from "chart.js";
-import { useCallback, useEffect, useRef, useState } from "react";
-import Footer from "@/app/components/Footer";
-import { collection, doc, getDoc } from "firebase/firestore";
-import { User, onAuthStateChanged } from "firebase/auth";
-import { auth, db } from "../../Firebase";
-import Sidebar from "@/app/components/Sidebar";
-import { useSearchParams } from "next/navigation";
 import WelcomeProModal from "@/app/components/WelcomeProModal";
+import { generateChartData } from "@/app/utils/chartUtils";
+import { dateValue } from "@/app/utils/dateUtils";
+import { formatCurrency } from "@/app/utils/format";
+import { computeStats, RANGES, type RangeId } from "@/app/utils/stats";
+import { useUserData } from "@/app/hooks/useUserData";
+import type { Expense, Product } from "@/app/types";
+
+const NO_PRODUCTS: Product[] = [];
+const NO_EXPENSES: Expense[] = [];
+
+const percent = (value: number | null) =>
+  value === null ? "—" : `${Math.round(value * 100)}%`;
+
+function Metric({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: string | number;
+  hint?: string;
+}) {
+  return (
+    <div title={hint}>
+      <dt className="text-xs text-fg-muted">{label}</dt>
+      <dd className="mt-1 font-semibold tabular-nums text-fg">{value}</dd>
+    </div>
+  );
+}
 
 export default function Dashboard() {
-  const [totalProfits, setTotalProfits] = useState(0);
-  const [totalProducts, setTotalProducts] = useState(0);
-  const [totalInventoryValue, setTotalInventoryValue] = useState(0);
-  const [totalSales, setTotalSales] = useState(0);
-  const [user, setUser] = useState<User | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);
+  const { userData, loading } = useUserData();
+  const products = userData?.products ?? NO_PRODUCTS;
+  const expenses = userData?.expenses ?? NO_EXPENSES;
+  const [range, setRange] = useState<RangeId>("all");
   const searchParams = useSearchParams();
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
 
-  const fetchProducts = useCallback(async () => {
-    try {
-      const usersCollectionRef = collection(db, "users");
-      const userRef = doc(usersCollectionRef, user?.uid || "");
-      const userSnapshot = await getDoc(userRef);
-      const userData = userSnapshot.data();
-      if (userData?.products) {
-        const productsWithId = userData.products
-          .filter((product: Product) => product.id)
-          .map((product: Product) => ({ ...product, id: product.id }));
-        setProducts(productsWithId);
-      } else {
-        setProducts([]);
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  }, [user]);
+  const stats = useMemo(
+    () => computeStats(products, expenses, range),
+    [products, expenses, range],
+  );
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      if (user) {
-        fetchProducts();
-      }
-    });
-    return () => unsubscribe();
-  }, [fetchProducts]);
-
-  useEffect(() => {
-    const totalProducts = products.length;
-    setTotalProducts(totalProducts);
-
-    const totalInventoryValue = products.reduce(
-      (sum, product) =>
-        product.salePrice !== null && product.salePrice !== undefined
-          ? sum
-          : sum + product.purchasePrice,
-      0
-    );
-    setTotalInventoryValue(totalInventoryValue);
-
-    const totalSales = products.reduce(
-      (sum, product) => sum + (product.salePrice ?? 0),
-      0
-    );
-    setTotalSales(totalSales);
-
-    const totalProfits = products.reduce(
-      (sum, product) =>
-        product.salePrice !== null && product.salePrice !== undefined
-          ? sum + (product.salePrice - product.purchasePrice)
-          : sum,
-      0
-    );
-    setTotalProfits(totalProfits);
-  }, [products]);
+  const recentActivity = useMemo(
+    () =>
+      [...products].sort(
+        (a, b) => dateValue(b.dateAdded) - dateValue(a.dateAdded),
+      ),
+    [products],
+  );
 
   useEffect(() => {
     if (searchParams.get("payment_success") === "true") {
@@ -92,123 +70,202 @@ export default function Dashboard() {
     }
   }, [searchParams]);
 
-  const sortedRecentActivity = products.sort(
-    (a, b) => new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime()
-  );
-
+  const chartData = useMemo(() => generateChartData(stats.sold), [stats.sold]);
+  const hasChartData = (chartData.labels?.length ?? 0) > 0;
   const chartRef = useRef<HTMLCanvasElement | null>(null);
-  const chartInstanceRef = useRef<Chart | null>(null);
 
   useEffect(() => {
-    if (chartRef.current) {
-      const ctx = chartRef.current.getContext("2d");
-      if (ctx) {
-        const chartData = generateChartData(products);
-        const chartConfig: ChartConfiguration = {
-          type: "line",
-          data: chartData,
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              xAxes: [
-                {
-                  type: "category" as const,
-                  ticks: {
-                    maxTicksLimit: 8,
-                    maxRotation: 45,
-                    minRotation: 45,
-                  },
-                },
-              ],
-              yAxes: [
-                {
-                  ticks: {
-                    beginAtZero: true,
-                  },
-                },
-              ],
+    if (!chartRef.current) return;
+    const chart = new Chart<"bar" | "line", number[], string>(
+      chartRef.current,
+      {
+        type: "bar",
+        data: chartData,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          elements: { point: { radius: 2, hoverRadius: 5 } },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { maxTicksLimit: 8, maxRotation: 0, color: "#6e6e78" },
             },
-            plugins: {
-              legend: {
-                labels: {
-                  usePointStyle: true,
-                  pointStyle: "rectRounded",
-                },
+            y: {
+              beginAtZero: true,
+              grid: { color: "rgba(255,255,255,0.05)" },
+              border: { display: false },
+              ticks: {
+                color: "#6e6e78",
+                callback: (value) => formatCurrency(Number(value)),
               },
             },
           },
-        };
-        if (chartInstanceRef.current) {
-          chartInstanceRef.current.destroy();
-        }
-        chartInstanceRef.current = new Chart(ctx, chartConfig);
-      }
-    }
-  }, [products]);
+          plugins: {
+            legend: {
+              align: "end",
+              labels: {
+                usePointStyle: true,
+                pointStyle: "rectRounded",
+                boxHeight: 8,
+                color: "#a5a5af",
+                font: { size: 12 },
+              },
+            },
+            tooltip: {
+              backgroundColor: "#17171b",
+              borderColor: "rgba(255,255,255,0.1)",
+              borderWidth: 1,
+              titleColor: "#f0f0f3",
+              bodyColor: "#a5a5af",
+              padding: 10,
+              cornerRadius: 8,
+              boxPadding: 4,
+              usePointStyle: true,
+              callbacks: {
+                label: (ctx) =>
+                  ` ${ctx.dataset.label}: ${formatCurrency(Number(ctx.parsed.y))}`,
+              },
+            },
+          },
+        },
+      },
+    );
+    return () => chart.destroy();
+  }, [chartData]);
 
   return (
-    <div className="min-h-screen">
-      <Sidebar />
-      <div className="ml-0 truncate md:ml-[250px]">
-        <Header pageTitle="Dashboard" />
-        <div className="mx-8 my-8">
-          <div className="mb-14 mt-10 xl:flex xl:justify-between xl:gap-[5%]">
-            <SummaryCard
-              icon={InventoryOutlinedIcon}
-              title="Total Inventory"
-              value={totalProducts}
-              tooltip="The Total Inventory refers to the overall quantity of items in your inventory."
-            />
-            <SummaryCard
-              icon={Inventory2OutlinedIcon}
-              title="Inventory Value"
-              value={totalInventoryValue.toLocaleString("en-US", {
-                style: "currency",
-                currency: "USD",
-                minimumFractionDigits: 2,
-              })}
-              tooltip="The Inventory Value is the total worth of unsold items in your inventory."
-            />
-            <SummaryCard
-              icon={SellOutlinedIcon}
-              title="Total Sales"
-              value={totalSales.toLocaleString("en-US", {
-                style: "currency",
-                currency: "USD",
-                minimumFractionDigits: 2,
-              })}
-              tooltip="The Total Sales represents the cumulative amount earned from all sales, including the product cost."
-            />
-            <SummaryCard
-              icon={SavingsOutlinedIcon}
-              title="Total Profit"
-              value={totalProfits.toLocaleString("en-US", {
-                style: "currency",
-                currency: "USD",
-                minimumFractionDigits: 2,
-              })}
-              tooltip="The Total Profit is the amount earned from from sales minus the product cost."
-            />
+    <>
+      <Header
+        pageTitle="Dashboard"
+        description="Your reselling business at a glance."
+        actions={
+          <div
+            role="group"
+            aria-label="Time range"
+            className="flex rounded-lg border border-line/10 bg-white/[0.03] p-1 text-[13px]"
+          >
+            {RANGES.map(({ id, label }) => (
+              <button
+                key={id}
+                aria-pressed={range === id}
+                onClick={() => setRange(id)}
+                className={`rounded-md px-3 py-1 font-semibold transition-colors ${
+                  range === id
+                    ? "bg-white/10 text-fg"
+                    : "text-fg-muted hover:text-fg"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-
-          <div className="mt-14 xl:flex">
-            <div className="mb-16 flex h-96 items-center justify-center rounded-md p-4 shadow-md md:h-[525px] xl:mb-0 xl:w-7/12 bg-white">
-              <canvas aria-label="Chart" role="img" id="myChart" ref={chartRef}>
-                <h2>Line Chart Here</h2>
-              </canvas>
-            </div>
-            <RecentActivity products={sortedRecentActivity} />
-          </div>
+        }
+      />
+      <div className="mx-5 sm:mx-8 my-8 space-y-6">
+        {!loading && <SetupGuide products={products} expenses={expenses} />}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <SummaryCard
+            icon={DollarIcon}
+            title="Net Profit"
+            value={formatCurrency(stats.netProfit)}
+            tone={
+              stats.netProfit < 0
+                ? "negative"
+                : stats.netProfit > 0
+                  ? "positive"
+                  : "default"
+            }
+            tooltip="Sales minus item cost, platform fees, shipping and the expenses you logged in Finances. Fees are estimated where you didn't enter them."
+          />
+          <SummaryCard
+            icon={TagIcon}
+            title="Sales"
+            value={formatCurrency(stats.sales)}
+            tooltip="Total sale price of items sold in this time range."
+          />
+          <SummaryCard
+            icon={FinancesIcon}
+            title="Expenses"
+            value={formatCurrency(stats.expenses)}
+            tooltip="Business expenses logged in Finances for this time range."
+          />
+          <SummaryCard
+            icon={PackageIcon}
+            title="Inventory Value"
+            value={formatCurrency(stats.inventoryValue)}
+            tooltip={`What you paid for the ${stats.unsoldCount} unsold items you have now. Not affected by the time range.`}
+          />
         </div>
-      </div>
-      <div className="sticky top-full md:ml-[250px]">
-        <Footer />
+
+        <dl className="card grid grid-cols-2 gap-x-4 gap-y-5 p-5 sm:grid-cols-3 xl:grid-cols-7">
+          <Metric label="Items sold" value={stats.sold.length} />
+          <Metric
+            label="ROI"
+            value={percent(stats.roi)}
+            hint="Profit on sold items divided by what they cost, before general expenses."
+          />
+          <Metric
+            label="Profit per item"
+            value={
+              stats.averageProfit === null
+                ? "—"
+                : formatCurrency(stats.averageProfit)
+            }
+            hint="Average, before general expenses."
+          />
+          <Metric
+            label="Days to sell"
+            value={
+              stats.averageDaysToSell === null
+                ? "—"
+                : Math.round(stats.averageDaysToSell)
+            }
+            hint="Average time from purchase to sale."
+          />
+          <Metric
+            label="Sell-through"
+            value={percent(stats.sellThrough)}
+            hint="Items sold in this range, out of those plus everything still in stock."
+          />
+          <Metric
+            label="Best platform"
+            value={stats.bestPlatform?.name ?? "—"}
+            hint="Highest total profit."
+          />
+          <Metric
+            label="Best category"
+            value={stats.bestCategory?.name ?? "—"}
+            hint="Highest total profit."
+          />
+        </dl>
+
+        <div className="grid gap-6 xl:grid-cols-3">
+          <div className="card p-5 xl:col-span-2">
+            <h2 className="font-semibold text-fg">Profit by month</h2>
+            <p className="text-sm text-fg-muted">
+              From items sold, before general expenses
+            </p>
+            <div className="relative mt-4 h-80 md:h-[420px]">
+              <canvas
+                aria-label="Monthly profit chart"
+                role="img"
+                ref={chartRef}
+              />
+              {!hasChartData && (
+                <p className="absolute inset-0 flex items-center justify-center bg-surface text-sm text-fg-muted">
+                  No dated sales in this time range.
+                </p>
+              )}
+            </div>
+          </div>
+          <RecentActivity products={recentActivity} />
+        </div>
       </div>
       <WelcomeProModal
         isOpen={showWelcomeModal}
         onClose={() => setShowWelcomeModal(false)}
       />
-    </div>
+    </>
   );
 }

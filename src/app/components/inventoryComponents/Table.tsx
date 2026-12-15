@@ -1,28 +1,21 @@
-import React, { useState } from "react";
-import trashIcon from "../../assets/icons/inventory/trash.svg";
-import editIcon from "../../assets/icons/inventory/edit.svg";
-import Image from "next/image";
+import { CircleDollarSign, Pencil, Trash2 } from "lucide-react";
+import React from "react";
+import CategoryIcon from "@/app/components/CategoryIcon";
+import StatusPill from "@/app/components/StatusPill";
+import type { Product } from "@/app/types";
+import { formatCurrency } from "@/app/utils/format";
+import { feesOf, profitOf } from "@/app/utils/profit";
+import { isSold } from "@/app/utils/stats";
+import DaysHeld from "./DaysHeld";
 
-interface Product {
-  id: string;
-  name: string;
-  size?: string;
-  sku?: string;
-  status?: "Unlisted" | "Listed" | "Sold";
-  platform?: string | null;
-  category?: "Sneaker" | "Clothing" | "Collectible" | null;
-  purchasePrice: number;
-  salePrice?: number | null;
-  purchaseDate: string;
-  saleDate?: string | null;
-  dateAdded: string;
-  notes?: string | null;
-}
+export const stockXSearchUrl = (name: string) =>
+  `https://stockx.com/search?s=${encodeURIComponent(name)}`;
 
 interface TableProps {
   filteredProducts: Product[];
   handleStartEditing: (product: Product) => void;
-  deleteProduct: (productId: string) => Promise<void>;
+  handleSell: (product: Product) => void;
+  deleteProduct: (productId: string) => void;
   handleSelectProduct: (productId: string) => void;
   selectedProducts: string[];
   isEditMode: boolean;
@@ -30,9 +23,19 @@ interface TableProps {
   handleSelectAll: () => void;
 }
 
+const th =
+  "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-fg-muted";
+const thMoney = `${th} text-right`;
+const td = "px-4 py-3 text-sm text-fg";
+const tdMoney = `${td} text-right tabular-nums`;
+// Keeps the row buttons on screen while the wide table scrolls sideways.
+const stickyRight = "sticky right-0 border-l border-line/[0.06] bg-surface";
+const checkbox = "h-4 w-4 cursor-pointer accent-purple-500";
+
 const Table: React.FC<TableProps> = ({
   filteredProducts,
   handleStartEditing,
+  handleSell,
   deleteProduct,
   handleSelectProduct,
   selectedProducts,
@@ -41,166 +44,171 @@ const Table: React.FC<TableProps> = ({
   handleSelectAll,
 }) => {
   return (
-    <div className="mb-24 rounded-md mt-6 hidden overflow-x-auto xl:block">
-      <table className="w-full shadow-md overflow-x-auto truncate bg-white">
-        <thead className="border-b-2">
+    <div className="card mb-24 mt-6 hidden overflow-x-auto xl:block">
+      <table className="w-full whitespace-nowrap">
+        <thead className="border-b border-line/[0.08] bg-white/[0.03]">
           <tr>
             {isEditMode && (
-              <th className="p-3 pr-4 text-slate-900 hover:bg-gray-100 text-center font-semibold">
+              <th className={`${th} w-10`}>
                 <input
                   type="checkbox"
-                  className="w-4 h-4 mx-auto rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                  aria-label="Select all"
+                  className={checkbox}
                   checked={selectAll}
                   onChange={handleSelectAll}
                 />
               </th>
             )}
-            <th className="p-3 pr-64 text-slate-900 hover:bg-gray-100 font-semibold">
-              Name
-            </th>
-            <th className="p-3 pr-10 text-slate-900 hover:bg-gray-100 font-semibold">
-              Size
-            </th>
-            <th className="p-3 pr-16 text-slate-900 hover:bg-gray-100 font-semibold">
-              SKU
-            </th>
-            <th className="p-3 pr-6 text-slate-900 hover:bg-gray-100 font-semibold">
-              Status
-            </th>
-            <th className="p-3 pr-5 text-slate-900 hover:bg-gray-100 font-semibold">
-              Purchase Price
-            </th>
-            <th className="p-3 pr-5 text-slate-900 hover:bg-gray-100 font-semibold">
-              Sale Price
-            </th>
-            <th className="p-3 pr-16 text-slate-900 hover:bg-gray-100 font-semibold">
-              Profit
-            </th>
-            <th className="p-3 pr-8 text-slate-900 hover:bg-gray-100 font-semibold">
-              Platform
-            </th>
-            <th className="p-3 pr-8 text-slate-900 hover:bg-gray-100 font-semibold">
-              Category
-            </th>
-            <th className="p-3 pr-6 text-slate-900 hover:bg-gray-100 font-semibold">
-              Purchase Date
-            </th>
-            <th className="p-3 pr-10 text-slate-900 hover:bg-gray-100 font-semibold">
-              Sale Date
-            </th>
-            <th className="p-3 pr-10 text-slate-900 hover:bg-gray-100 font-semibold">
-              Date Added
-            </th>
-            <th className="p-3 text-slate-900 hover:bg-gray-100 font-semibold">
-              Notes
-            </th>
-            <th className="p-3 text-slate-900 hover:bg-gray-100 font-semibold">
-              Actions
+            <th className={th}>Name</th>
+            <th className={th}>Size</th>
+            <th className={th}>SKU</th>
+            <th className={th}>Status</th>
+            <th className={th}>Held</th>
+            <th className={thMoney}>Purchase</th>
+            <th className={thMoney}>Sale</th>
+            <th className={thMoney}>Fees</th>
+            <th className={thMoney}>Profit</th>
+            <th className={th}>Platform</th>
+            <th className={th}>Category</th>
+            <th className={th}>Purchased</th>
+            <th className={th}>Sold</th>
+            <th className={th}>Added</th>
+            <th className={th}>Notes</th>
+            <th className={`${th} ${stickyRight}`}>
+              <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
-        <tbody>
-          {filteredProducts.map((product, index) => (
-            <tr
-              className={`hover:bg-slate-100 ${
-                index % 2 === 0 ? "" : "bg-slate-50"
-              }`}
-              key={product.id}
-            >
-              {isEditMode && (
-                <td className="p-3 text-sm text-center">
-                  <input
-                    type="checkbox"
-                    className="w-4 h-4 mx-auto rounded border-gray-300 text-purple-600 focus:ring-purple-500"
-                    checked={selectedProducts.includes(product.id)}
-                    onChange={() => handleSelectProduct(product.id)}
-                  />
-                </td>
-              )}
-              <td
-                className={`max-w-[350px] truncate text-sm p-3 cursor-pointer ${
-                  isEditMode
-                    ? "text-gray-700 font-semibold"
-                    : "text-blue-500 hover:underline"
+        <tbody className="divide-y divide-line/[0.06]">
+          {filteredProducts.map((product) => {
+            const profit = profitOf(product);
+            const selected = selectedProducts.includes(product.id);
+            return (
+              <tr
+                key={product.id}
+                className={`transition-colors hover:bg-white/[0.03] ${
+                  selected ? "bg-purple-500/10" : ""
                 }`}
-                onClick={() => isEditMode && handleStartEditing(product)}
               >
-                {isEditMode ? (
-                  <span>{product.name}</span>
-                ) : (
-                  <a
-                    target="_blank"
-                    href={`https://stockx.com/search?s=${product.name}`}
-                  >
-                    {product.name}
-                  </a>
+                {isEditMode && (
+                  <td className={td}>
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${product.name}`}
+                      className={checkbox}
+                      checked={selected}
+                      onChange={() => handleSelectProduct(product.id)}
+                    />
+                  </td>
                 )}
-              </td>
-              <td className="p-3 text-sm">{product.size || ""}</td>
-              <td className="p-3 text-sm">{product.sku || ""}</td>
-              <td className="p-3 text-sm">
-                <p>{product.status}</p>
-              </td>
-              <td className="p-3 text-sm">
-                {product.purchasePrice.toLocaleString("en-US", {
-                  style: "currency",
-                  currency: "USD",
-                  minimumFractionDigits: 2,
-                })}
-              </td>
-              <td className="p-3 text-sm">
-                {product.salePrice?.toLocaleString("en-US", {
-                  style: "currency",
-                  currency: "USD",
-                  minimumFractionDigits: 2,
-                }) || ""}
-              </td>
-              {product.salePrice !== null && product.salePrice !== undefined ? (
+                <td className={`${td} max-w-[340px] font-semibold`}>
+                  <div className="flex items-center gap-3">
+                    <CategoryIcon category={product.category} size="sm" />
+                    {isEditMode ? (
+                      <button
+                        className="truncate text-left text-fg hover:text-purple-300"
+                        onClick={() => handleStartEditing(product)}
+                      >
+                        {product.name}
+                      </button>
+                    ) : (
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href={stockXSearchUrl(product.name)}
+                        className="truncate text-fg hover:text-purple-300"
+                      >
+                        {product.name}
+                      </a>
+                    )}
+                  </div>
+                </td>
+                <td className={td}>{product.size}</td>
+                <td className={`${td} font-mono text-xs`}>{product.sku}</td>
+                <td className={td}>
+                  <StatusPill status={product.status} />
+                </td>
+                <td className={`${td} tabular-nums`}>
+                  <DaysHeld product={product} />
+                </td>
+                <td className={tdMoney}>
+                  {formatCurrency(product.purchasePrice)}
+                </td>
+                <td className={tdMoney}>
+                  {product.salePrice != null
+                    ? formatCurrency(product.salePrice)
+                    : "—"}
+                </td>
+                <td className={`${tdMoney} text-fg-muted`}>
+                  {product.salePrice == null
+                    ? "—"
+                    : (() => {
+                        const fees = feesOf(product);
+                        const total = fees.amount + (product.shippingCost ?? 0);
+                        return (
+                          <span
+                            title={
+                              fees.estimated
+                                ? "Estimated from the platform's standard fees. Edit the item to enter exact fees."
+                                : "Platform fees plus shipping"
+                            }
+                          >
+                            {fees.estimated && total > 0 ? "~" : ""}
+                            {formatCurrency(total)}
+                          </span>
+                        );
+                      })()}
+                </td>
                 <td
-                  className={`p-3 text-sm ${
-                    product.salePrice - product.purchasePrice < 0
-                      ? "text-red-500"
-                      : "text-green-500"
+                  className={`px-4 py-3 text-right text-sm font-semibold tabular-nums ${
+                    profit == null
+                      ? "text-fg-subtle"
+                      : profit < 0
+                        ? "text-red-400"
+                        : "text-emerald-400"
                   }`}
                 >
-                  {(product.salePrice - product.purchasePrice).toLocaleString(
-                    "en-US",
-                    {
-                      style: "currency",
-                      currency: "USD",
-                      minimumFractionDigits: 2,
-                    }
-                  )}
+                  {profit != null ? formatCurrency(profit) : "—"}
                 </td>
-              ) : (
-                <td></td>
-              )}
-              <td className="p-3 text-sm">{product.platform || ""}</td>
-              <td className="p-3 text-sm">{product.category || ""}</td>
-              <td className="p-3 text-sm">{product.purchaseDate}</td>
-              <td className="p-3 text-sm">{product.saleDate || ""}</td>
-              <td className="p-3 text-sm">{product.dateAdded}</td>
-              <td className="p-3 text-sm max-w-[400px] truncate">
-                {product.notes || ""}
-              </td>
-              <td className="flex justify-center items-center gap-3 p-2.5 ">
-                <button onClick={() => handleStartEditing(product)}>
-                  <Image
-                    src={editIcon as string}
-                    alt="Edit Icon"
-                    className="not-highlightable w-4 text-red-700"
-                  />
-                </button>
-                <button onClick={() => deleteProduct(product.id)}>
-                  <Image
-                    src={trashIcon as string}
-                    alt="Trash Icon"
-                    className="not-highlightable w-4 text-red-700"
-                  />
-                </button>
-              </td>
-            </tr>
-          ))}
+                <td className={td}>{product.platform}</td>
+                <td className={td}>{product.category}</td>
+                <td className={td}>{product.purchaseDate}</td>
+                <td className={td}>{product.saleDate}</td>
+                <td className={td}>{product.dateAdded}</td>
+                <td className={`${td} max-w-[240px] truncate text-fg-muted`}>
+                  {product.notes}
+                </td>
+                <td className={`px-3 py-3 ${stickyRight}`}>
+                  <div className="flex justify-end gap-1">
+                    {!isSold(product) && (
+                      <button
+                        className="btn-ghost btn-sm hover:bg-emerald-500/10 hover:text-emerald-300"
+                        onClick={() => handleSell(product)}
+                        aria-label={`Mark ${product.name} as sold`}
+                        title="Mark as sold"
+                      >
+                        <CircleDollarSign size={14} />
+                      </button>
+                    )}
+                    <button
+                      className="btn-ghost btn-sm"
+                      onClick={() => handleStartEditing(product)}
+                      aria-label={`Edit ${product.name}`}
+                    >
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      className="btn-ghost btn-sm hover:bg-red-500/10"
+                      onClick={() => deleteProduct(product.id)}
+                      aria-label={`Delete ${product.name}`}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

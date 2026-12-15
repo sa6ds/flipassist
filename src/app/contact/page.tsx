@@ -17,7 +17,7 @@ export default function Contact() {
           "gmail_service",
           "default_template",
           form.current,
-          "PxL-DIuFVq2aFXrhE"
+          "PxL-DIuFVq2aFXrhE",
         )
         .then(
           (result) => {
@@ -26,7 +26,7 @@ export default function Contact() {
           (error) => {
             console.log(error);
             alert("Something went wrong. Please try again.");
-          }
+          },
         );
     } else {
       console.error("Form reference is null");
@@ -34,56 +34,59 @@ export default function Contact() {
   };
 
   return (
-    <div className="bg-grid-gray-200 min-h-screen">
-      <div className="bg-gradient-to-b from-transparent to-slate-50 min-h-screen">
+    <div className="relative flex min-h-screen flex-col">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[600px] bg-glow" />
+      <div className="relative flex flex-1 flex-col">
         <Navbar />
-        <div className="container mx-auto sm:px-16 max-w-4xl">
+        <div className="container mx-auto max-w-4xl py-20 sm:px-16">
           <div className="flex justify-center">
             <div className="mx-10">
               <div className="mx-auto text-center">
-                <h1 className="text-3xl text-slate-900 font-bold">
+                <h1 className="text-gradient text-4xl font-bold tracking-[-0.03em]">
                   Contact Us
                 </h1>
-                <p className="mt-1">Get in touch with us.</p>
+                <p className="mt-2 text-fg-muted">
+                  Questions, feedback or feature requests. We read everything.
+                </p>
               </div>
 
               <form
                 ref={form}
                 onSubmit={sendEmail}
-                className="mt-8 md:w-[500px]"
+                className="card mt-10 space-y-3 p-6 md:w-[500px]"
               >
                 <input
-                  className="my-2 w-full rounded-lg border border-gray-300 bg-gray-100 px-5 py-1.5"
+                  className="input"
                   placeholder="Name"
                   required
                   type="text"
                   name="user_name"
                 />
                 <input
-                  className="my-2 w-full rounded-lg border border-gray-300 bg-gray-100 px-5 py-1.5"
+                  className="input"
                   placeholder="Email"
                   required
                   type="email"
                   name="user_email"
                 />
                 <textarea
-                  className="min-h-6 my-2 h-48 w-full rounded-lg border border-gray-300 bg-gray-100 px-5 py-1.5"
+                  className="input h-40 resize-none"
                   name="message"
-                  placeholder="Description"
+                  placeholder="How can we help?"
                   required
                 />
                 <button
                   type="submit"
                   value="Send"
-                  className="duration-1500 w-full rounded-lg bg-green-500 hover:bg-green-600 border border-green-600 py-1.5 text-center text-white transition-all"
+                  className="btn-primary h-10 w-full"
                 >
-                  Send
+                  Send message
                 </button>
               </form>
             </div>
           </div>
         </div>
-        <div className="sticky top-full">
+        <div className="mt-auto border-t border-line/[0.06]">
           <Footer />
         </div>
       </div>

@@ -3,11 +3,11 @@ import Navbar from "../components/Navbar";
 
 export default function Privacy() {
   return (
-    <div className="bg-grid-gray-200 min-h-screen">
-      <div className="bg-gradient-to-b from-transparent to-slate-50 min-h-screen">
+    <div className="relative flex min-h-screen flex-col">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[600px] bg-glow" />
+      <div className="relative flex flex-1 flex-col">
         <Navbar />
-        <div className="container mx-auto sm:px-16 max-w-4xl">
-          {/* TODO: ADD NAVBAR */}
+        <div className="container mx-auto max-w-3xl py-16 sm:px-16">
           <div className="flex justify-center">
             <div className="mx-10">
               <div className="mx-auto text-center">
@@ -227,7 +227,7 @@ export default function Privacy() {
             </div>
           </div>
         </div>
-        <div className="sticky top-full">
+        <div className="mt-auto border-t border-line/[0.06]">
           <Footer />
         </div>
       </div>

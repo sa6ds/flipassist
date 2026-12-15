@@ -1,83 +1,61 @@
-interface Product {
-  id: string;
-  name: string;
-  size?: string;
-  sku?: string;
-  status?: "Unlisted" | "Listed" | "Sold";
-  platform?: string | null;
-  category?: "Sneaker" | "Clothing" | "Collectible" | null;
-  purchasePrice: number;
-  salePrice?: number | null;
-  purchaseDate: string;
-  saleDate?: string | null;
-  dateAdded: string;
-  notes?: string | null;
-}
+import type { ChartData } from "chart.js";
+import type { Product } from "@/app/types";
+import { parseDate } from "./dateUtils";
+import { profitOf } from "./profit";
 
-export const generateChartData = (products: Product[]) => {
-  const salesMap = new Map<string, number>();
-  const profitMap = new Map<string, number>();
+/** Item profit per month as bars, with the running total as a line. */
+export function generateChartData(
+  sold: Product[],
+): ChartData<"bar" | "line", number[], string> {
+  const months = new Map<number, number>();
+  for (const product of sold) {
+    const date = parseDate(product.saleDate);
+    if (!date) continue;
+    const month = date.getFullYear() * 12 + date.getMonth();
+    months.set(month, (months.get(month) ?? 0) + (profitOf(product) ?? 0));
+  }
 
-  products.forEach((product) => {
-    const { saleDate, salePrice, purchasePrice } = product;
-    if (saleDate && salePrice) {
-      const date = new Date(saleDate);
-      const formattedDate = date.toLocaleDateString("en-US", {
-        month: "short",
-        year: "numeric",
-      });
-
-      const accumulatedSales = salesMap.get(formattedDate) || 0;
-      const profit = salePrice - purchasePrice;
-      salesMap.set(formattedDate, accumulatedSales + salePrice);
-      profitMap.set(
-        formattedDate,
-        (profitMap.get(formattedDate) || 0) + profit
+  const labels: string[] = [];
+  const monthly: number[] = [];
+  const cumulative: number[] = [];
+  if (months.size > 0) {
+    const keys = Array.from(months.keys());
+    let running = 0;
+    // Include months without sales so the time axis is even.
+    for (let m = Math.min(...keys); m <= Math.max(...keys); m++) {
+      const profit = months.get(m) ?? 0;
+      running += profit;
+      labels.push(
+        new Date(Math.floor(m / 12), m % 12, 1).toLocaleDateString("en-US", {
+          month: "short",
+          year: "numeric",
+        }),
       );
+      monthly.push(profit);
+      cumulative.push(running);
     }
-  });
-
-  const sortedSales = Array.from(salesMap).sort(
-    (a, b) => new Date(a[0]).getTime() - new Date(b[0]).getTime()
-  );
-  const sortedProfit = Array.from(profitMap).sort(
-    (a, b) => new Date(a[0]).getTime() - new Date(b[0]).getTime()
-  );
-
-  const chartLabels: string[] = [];
-  const salesData: number[] = [];
-  const profitData: number[] = [];
-
-  let accumulatedSales = 0;
-  let accumulatedProfit = 0;
-
-  sortedSales.forEach((entry) => {
-    const [date, value] = entry;
-    chartLabels.push(date);
-    accumulatedSales += value;
-    salesData.push(accumulatedSales);
-  });
-
-  sortedProfit.forEach(([_, value]) => {
-    accumulatedProfit += value;
-    profitData.push(accumulatedProfit);
-  });
+  }
 
   return {
-    labels: chartLabels,
+    labels,
     datasets: [
       {
-        label: "Sales",
-        data: salesData,
-        borderColor: "#9333ea",
-        tension: 0.3,
+        type: "line",
+        label: "Running total",
+        data: cumulative,
+        borderColor: "#e4e4e7",
+        backgroundColor: "#e4e4e7",
+        borderWidth: 2,
+        cubicInterpolationMode: "monotone",
       },
       {
-        label: "Profits",
-        data: profitData,
-        borderColor: "#111827",
-        tension: 0.3,
+        type: "bar",
+        label: "Monthly profit",
+        data: monthly,
+        backgroundColor: "#a855f7",
+        borderRadius: 4,
+        maxBarThickness: 40,
       },
     ],
   };
-};
+}
