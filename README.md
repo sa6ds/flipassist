@@ -3,121 +3,112 @@
 [![Twitter](https://img.shields.io/badge/flipassist-black?logo=x&style=flat-square)](https://twitter.com/flipassist)
 [![Discord](https://img.shields.io/badge/flipassist.app-7289DA?logo=discord&style=flat-square)](https://discord.gg/ewTSMprYdg)
 
-flipassist is a full-stack web application tailored for resellers, streamlining inventory management and maximizing profitability. It provides a comprehensive dashboard, inventory management system, advanced calculators, and reseller tools. With flipassist, resellers can gain real-time insights into their business performance, optimize pricing strategies, and enhance profitability.
+Inventory, sales and profit tracking for resellers. flipassist shows what you really made on each flip after platform fees, shipping and expenses.
 
+**[Open flipassist.app](https://www.flipassist.app/)**
 
-https://github.com/user-attachments/assets/4a73ebc9-6ad3-4aa8-bb05-0b1ed3bd61ab
-
-
-View the site live at [flipassist.app](https://www.flipassist.app/).
+[![flipassist demo: dashboard, marking an item as sold, quick search and finances](docs/demo.gif)](https://www.flipassist.app/)
 
 ## Features
 
-- **Dashboard:** The dashboard presents a summary of inventory, product count, inventory value, sales, and profits. It also displays recent activity, showing recently added items, and a line chart depicting the selling history for business growth analysis.
+- **Dashboard:** net profit, sales, expenses and inventory value for any time range, plus ROI, sell-through, average days to sell and profit by month.
+- **Inventory:** search, filters and bulk edits. Mark items as sold with fees estimated for you, and spot anything that has been sitting too long.
+- **Finances:** log business expenses and see a yearly profit and loss summary.
+- **Calculators:** work out fees and profit before you list, and compare what you'd keep on each platform.
+- **Tools:** shoe size converter, link shortener, proxy delay calculator, address jigger and more.
+- **Quick search:** press <kbd>⌘K</kbd> or <kbd>Ctrl K</kbd> to open any page or item.
 
-- **Inventory Management:** The inventory tab comes with search, filtering, and CRUD functionalities. Users can filter items by product type, listing status (listed, sold, or unlisted), and manage their inventory with ease.
+The free plan holds 15 items. Pro removes the limit and adds CSV import, CSV export and yearly report export.
 
-- **Calculators:** flipassist includes advanced calculators tailored for popular platforms like GOAT, StockX, Grailed, and eBay. These calculators enable resellers to perform precise profit calculations and account for expected fees, assisting in optimizing pricing strategies and enhancing profitability.
+## Tech stack
 
-- **Reseller Tools:** The tools tab provides reseller tools such as Address Jigger, Gmail Dot trick, and proxy delay calculator. These tools empower users to optimize their workflow and maximize efficiency in their reselling operations.
+|                  |                                      |
+| ---------------- | ------------------------------------ |
+| App              | Next.js 16, React 19, TypeScript     |
+| Styling          | Tailwind CSS                         |
+| Data and sign-in | Firebase (Firestore, Google sign-in) |
+| Payments         | Stripe                               |
+| Charts           | Chart.js                             |
 
+## Run it locally
 
-## Tech Stack
+You need [Node.js 24](https://nodejs.org/).
 
-- **Frontend:** flipassist is built with Next.js, a React framework for server-side rendering and static site generation. TypeScript is used for type safety and a better development experience. Tailwind CSS is employed for styling the user interface.
-
-- **Backend:** flipassist utilizes Firebase for backend operations, providing secure, scalable cloud-based solutions for database management, authentication, and storage. Stripe is integrated for handling transactions, subscriptions, and secure online payments.
-
-
-## Installation and Usage
-
-To run flipassist locally, follow these steps:
-
-1. Clone the repository:
-
-   ```shell
-   git clone https://github.com/sa6ds/flipassist.git
-   ```
-
-2. Navigate to the project directory:
-
-   ```shell
-   cd flipassist
-   ```
-
-3. Install the dependencies:
-
-   ```shell
-   npm install
-   ```
-
-4. Set up the required environment variables. Refer to the configuration section below.
-
-5. Start the development server:
-
-   ```shell
-   npm run dev
-   ```
-
-6. Access flipassist in your browser at `http://localhost:3000`.
-
+```shell
+git clone https://github.com/sa6ds/flipassist.git
+cd flipassist
+npm install
+```
 
 ### Demo mode
 
-To try the app with made-up data and no configuration of your own accounts, run:
+The quickest way to try it. You don't need any accounts or keys, only Java 21 or newer.
 
 ```shell
 npm run dev:demo
 ```
 
-This starts local Firebase emulators (Java 21 or newer required) and the app at `http://localhost:3000`. Click **Log in** and pick **Alex Demo** (Pro, with items) or **Sam New** (an empty free account). Nothing touches the real database, and the data resets each time you stop it. Stop `npm run dev` first. Stripe checkout doesn't work in this mode.
+Open http://localhost:3000, click **Log in** and pick an account:
 
+- **Alex Demo:** a Pro account with items, sales and expenses
+- **Sam New:** an empty free account
+
+Demo mode uses local Firebase emulators, so nothing touches a real database and the data resets when you stop it. Payments and link shortening don't work in this mode.
+
+### With your own Firebase and Stripe
+
+1. Copy the example settings and fill in the values described below:
+
+   ```shell
+   cp .env.example .env.local
+   ```
+
+2. Publish the database rules in `firestore.rules` to your Firebase project.
+3. Start the app at http://localhost:3000:
+
+   ```shell
+   npm run dev
+   ```
 
 ## Configuration
 
-To configure flipassist, you need to set up the following environment variables:
+Anything starting with `NEXT_PUBLIC_` is visible in the browser. Never put a secret in one of those.
 
-#### Firebase Configuration
+| Variable                                   | What it is                                                                          |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`             | Firebase web app config                                                             |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`         | Firebase web app config                                                             |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID`          | Firebase web app config                                                             |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`      | Firebase web app config                                                             |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Firebase web app config                                                             |
+| `NEXT_PUBLIC_FIREBASE_APP_ID`              | Firebase web app config                                                             |
+| `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID`      | Firebase web app config                                                             |
+| `FIREBASE_ADMIN_CLIENT_EMAIL`              | **Secret.** `client_email` from a Firebase service account key                      |
+| `FIREBASE_ADMIN_PRIVATE_KEY`               | **Secret.** `private_key` from the same file, including the `BEGIN` and `END` lines |
+| `TINY_URL_API_KEY`                         | **Secret.** TinyURL API key, for the link shortener                                 |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`       | Stripe publishable key                                                              |
+| `STRIPE_SECRET_KEY`                        | **Secret.** Stripe secret key                                                       |
+| `STRIPE_WEBHOOK_SECRET`                    | **Secret.** Signing secret of the Stripe webhook                                    |
+| `NEXT_PUBLIC_STRIPE_MONTHLY_PRICE_ID`      | Stripe price ID for monthly Pro                                                     |
+| `NEXT_PUBLIC_STRIPE_YEARLY_PRICE_ID`       | Stripe price ID for yearly Pro                                                      |
+| `NEXT_PUBLIC_BASE_URL`                     | Where the app runs, such as `http://localhost:3000`                                 |
 
-These variables should be obtained from your Firebase project settings:
+The Stripe webhook should point to `/api/webhook` and send `checkout.session.completed` and `customer.subscription.deleted`.
 
-- `NEXT_PUBLIC_FIREBASE_API_KEY`: API Key of your Firebase project.
-- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`: Authentication domain of your Firebase project.
-- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`: Project ID of your Firebase project.
-- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`: Storage Bucket URL of your Firebase project.
-- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`: Messaging Sender ID of your Firebase project.
-- `NEXT_PUBLIC_FIREBASE_APP_ID`: App ID of your Firebase project.
-- `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID`: Measurement ID of your Firebase project.
-- `FIREBASE_ADMIN_CLIENT_EMAIL`: Admin Client Email of your Firebase project.
-- `FIREBASE_ADMIN_PRIVATE_KEY`: Admin Private Key of your Firebase project.
+## Commands
 
-#### TinyURL Configuration
-
-- `TINY_URL_API_KEY`: API Key for the TinyURL service.
-
-#### Stripe Configuration
-
-These variables should be obtained from your Stripe account:
-
-- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`: Publishable Key for your Stripe account.
-- `STRIPE_SECRET_KEY`: Secret Key for your Stripe account.
-- `STRIPE_WEBHOOK_SECRET`: Webhook Secret for Stripe events.
-- `NEXT_PUBLIC_STRIPE_MONTHLY_PRICE_ID`: Price ID for the monthly subscription in Stripe.
-- `NEXT_PUBLIC_STRIPE_YEARLY_PRICE_ID`: Price ID for the yearly subscription in Stripe.
-
-#### Application Configuration
-
-- `NEXT_PUBLIC_BASE_URL`: Base URL of your application.
-
-Make sure to obtain the necessary values for these variables and set them in your environment configuration before running flipassist.
-
+| Command             | What it does                         |
+| ------------------- | ------------------------------------ |
+| `npm run dev`       | Start the app with your own settings |
+| `npm run dev:demo`  | Start the app with made-up data      |
+| `npm run build`     | Create a production build            |
+| `npm run lint`      | Check code style                     |
+| `npm run typecheck` | Check types                          |
 
 ## License
 
-The code for flipassist is available under the [MIT License](https://opensource.org/licenses/MIT). You are free to use, modify, and distribute the code as per the terms of the license.
+[MIT](LICENSE)
 
 ## Contact
 
-For any questions or inquiries, please contact me [here](saad.sadouk7@gmail.com).
-
-Thank you for using flipassist! I hope it simplifies your reselling operations and enhances your profitability. Happy flipping!
+Questions or ideas? [Send a message](https://www.flipassist.app/contact) or join the [Discord](https://discord.gg/ewTSMprYdg).
