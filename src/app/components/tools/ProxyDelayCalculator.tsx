@@ -50,10 +50,7 @@ export default function ProxyDelayCalculator({
     >
       <div className="space-y-4">
         <div className="space-y-2">
-          <label
-            htmlFor="totalProxies"
-            className="block text-sm font-medium text-gray-700"
-          >
+          <label htmlFor="totalProxies" className="label">
             Total Proxies
           </label>
           <input
@@ -62,14 +59,11 @@ export default function ProxyDelayCalculator({
             value={totalProxies}
             onChange={(e) => setTotalProxies(e.target.value)}
             placeholder="Enter total proxies"
-            className="block w-full p-2 border border-gray-300 rounded-md"
+            className="input"
           />
         </div>
         <div className="space-y-2">
-          <label
-            htmlFor="totalTasks"
-            className="block text-sm font-medium text-gray-700"
-          >
+          <label htmlFor="totalTasks" className="label">
             Total Tasks
           </label>
           <input
@@ -78,14 +72,11 @@ export default function ProxyDelayCalculator({
             value={totalTasks}
             onChange={(e) => setTotalTasks(e.target.value)}
             placeholder="Enter total tasks"
-            className="block w-full p-2 border border-gray-300 rounded-md"
+            className="input"
           />
         </div>
         <div className="space-y-2">
-          <label
-            htmlFor="baseDelay"
-            className="block text-sm font-medium text-gray-700"
-          >
+          <label htmlFor="baseDelay" className="label">
             Base Delay (ms)
           </label>
           <input
@@ -94,19 +85,16 @@ export default function ProxyDelayCalculator({
             value={baseDelay}
             onChange={(e) => setBaseDelay(e.target.value)}
             placeholder="Enter base delay in milliseconds"
-            className="block w-full p-2 border border-gray-300 rounded-md"
+            className="input"
           />
         </div>
-        <button
-          onClick={calculateProxyDelay}
-          className="min-w-[144px] text-sm bg-green-500 hover:bg-green-600 text-white whitespace-normal h-auto min-h-[40px] transition-all duration-200 p-2 rounded-md"
-        >
+        <button onClick={calculateProxyDelay} className="btn-primary">
           Calculate Delay
         </button>
         {proxyDelay !== null && (
-          <div className="mt-4 p-4 bg-gray-100 rounded-md">
+          <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
             <h4 className="font-semibold">Calculated Delay:</h4>
-            <p className="text-2xl font-bold text-green-600">
+            <p className="text-2xl font-bold text-purple-600">
               {proxyDelay.toFixed(2)} ms
             </p>
           </div>

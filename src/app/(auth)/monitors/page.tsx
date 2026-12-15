@@ -22,13 +22,11 @@ interface MonitorItemProps {
 }
 
 const MonitorItem = ({ monitor, index, removeMonitor }: MonitorItemProps) => (
-  <div className="mb-8 w-full justify-center px-4 md:w-[450px]">
-    <div className="mb-2 flex items-center justify-between">
-      <h2 className="mb-2 text-slate-900 text-center text-xl font-bold md:text-2xl">
-        {monitor.name}
-      </h2>
+  <div className="card w-full overflow-hidden md:w-[420px]">
+    <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+      <h2 className="font-semibold text-slate-900">{monitor.name}</h2>
       <button
-        className="rounded-full p-2 hover:bg-gray-100"
+        className="btn-ghost btn-sm"
         onClick={() => removeMonitor(index)}
         aria-label={`Remove ${monitor.name}`}
       >
@@ -84,7 +82,10 @@ export default function Monitors() {
 
   return (
     <>
-      <Header pageTitle="Monitors" />
+      <Header
+        pageTitle="Monitors"
+        description="Follow restock and release accounts in one place."
+      />
 
       {/* Main Content - Blurred for non-pro users */}
       <div
@@ -92,22 +93,20 @@ export default function Monitors() {
           !isPro ? "opacity-20 pointer-events-none" : ""
         } relative flex-1`}
       >
-        <div className="my-2 mb-10 flex justify-center gap-3">
+        <div className="mx-8 my-6 flex max-w-md gap-2">
           <input
-            className="mt-8 w-7/12 rounded-lg border border-gray-200 px-5 py-1.5 md:w-64"
-            placeholder="Username"
+            className="input"
+            aria-label="Twitter username"
+            placeholder="Add a Twitter username"
             value={userEntry}
             onChange={handleInputChange}
             onKeyUp={handleKeyPress}
           />
-          <button
-            className="duration-1500 bg-green-500 hover:bg-green-600 border border-green-600 py-1.5 text-center text-white transition-all mt-8 w-20 rounded-lg"
-            onClick={handleAddMonitor}
-          >
+          <button className="btn-primary" onClick={handleAddMonitor}>
             Add
           </button>
         </div>
-        <div className="justify-center px-4 sm:flex sm:flex-wrap sm:gap-1">
+        <div className="mx-8 mb-12 flex flex-wrap gap-6">
           {monitors.map((monitor, index) => (
             <MonitorItem
               key={monitor.name}
@@ -124,10 +123,10 @@ export default function Monitors() {
         <div className="fixed inset-0 md:left-[250px] z-40 flex items-center justify-center overflow-hidden">
           <div className="absolute inset-0 backdrop-blur-[2px] bg-white/50" />
           <div className="relative z-10 flex flex-col items-center justify-center p-6 w-[90%] sm:w-full max-w-xl">
-            <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mb-6">
+            <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-purple-100">
               <LockIcon />
             </div>
-            <h2 className="text-2xl font-bold text-center mb-2 w-full">
+            <h2 className="mb-2 w-full text-center text-2xl font-bold text-slate-900">
               Monitor Updates
             </h2>
             <p className="text-gray-600 text-center mb-8 w-full max-w-sm">
@@ -135,10 +134,8 @@ export default function Monitors() {
               sneaker accounts. Never miss a drop with our premium monitoring
               features.
             </p>
-            <Link href="/upgrade">
-              <button className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
-                Upgrade to Pro
-              </button>
+            <Link href="/upgrade" className="btn-primary px-6">
+              Upgrade to Pro
             </Link>
           </div>
         </div>

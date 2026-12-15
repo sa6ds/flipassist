@@ -67,36 +67,42 @@ function Sidebar() {
             </Link>
           </div>
 
-          <ul className="mt-10">
-            {SidebarData.map((item) => (
-              <li key={item.path}>
-                <Link
-                  href={item.path}
-                  onClick={() => setIsOpen(false)}
-                  className={`block w-48 my-3 hover:text-purple-500 font-semibold hover:shadow-md shadow-purple-100 hover:shadow-purple-100 hover:bg-white mx-auto py-2 rounded-lg ${
-                    pathname === item.path
-                      ? "bg-purple-50 shadow-lg shadow-purple-100 text-purple-600"
-                      : ""
-                  }`}
-                >
-                  <div className="flex items-center gap-4 ml-4 h-full">
-                    <span className="mb-0.5">{item.icon}</span>
-                    <p>{item.title}</p>
+          <ul className="mt-10 space-y-1 px-4">
+            {SidebarData.map((item) => {
+              const active = pathname === item.path;
+              return (
+                <li key={item.path}>
+                  <Link
+                    href={item.path}
+                    onClick={() => setIsOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                      active
+                        ? "bg-purple-50 text-purple-700"
+                        : "text-slate-600 hover:bg-gray-50 hover:text-slate-900"
+                    }`}
+                  >
+                    <span
+                      className={active ? "text-purple-600" : "text-gray-400"}
+                    >
+                      {item.icon}
+                    </span>
+                    {item.title}
                     {item.new && (
-                      <p className="px-[8px] py-[4px] rounded-3xl border-1 text-[10px] bg-purple-100 text-purple-500 font-light">
-                        New!
-                      </p>
+                      <span className="pill ml-auto bg-purple-100 px-2 text-[10px] text-purple-600">
+                        New
+                      </span>
                     )}
-                  </div>
-                </Link>
-              </li>
-            ))}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
 
           {/* SIDE BAR FOOTER */}
           {user ? (
             <div>
-              <div className="absolute bottom-0 flex h-16 w-full items-center text-sm">
+              <div className="absolute bottom-0 flex h-16 w-full items-center border-t border-gray-100 text-sm">
                 <div className="ml-6 justify-center">
                   <Image
                     src={user.photoURL ?? ""}
@@ -108,13 +114,15 @@ function Sidebar() {
                 </div>
                 <div className="ml-5">
                   <div className="max-w-[160px] truncate">
-                    <h2 className="text-[#757575]">Signed in as</h2>
-                    <h1 className="font-bold">{user.displayName}</h1>
+                    <h2 className="text-xs text-gray-500">Signed in as</h2>
+                    <h1 className="font-semibold text-slate-900">
+                      {user.displayName}
+                    </h1>
                   </div>
                 </div>
 
                 <button
-                  className="my-auto ml-auto mr-8"
+                  className="btn-ghost btn-sm my-auto ml-auto mr-5"
                   onClick={handleLogout}
                   title="Sign Out"
                   aria-label="Sign Out"
@@ -141,7 +149,7 @@ function Sidebar() {
             </div>
           ) : (
             <div>
-              <div className="absolute bottom-0 flex h-16 w-full items-center text-sm">
+              <div className="absolute bottom-0 flex h-16 w-full items-center border-t border-gray-100 text-sm">
                 <div className="rounded-lg px-6 py-1.5 mx-auto justify-center">
                   <Link className="" href="/">
                     You are logged out

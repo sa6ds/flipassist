@@ -63,11 +63,6 @@ function toProduct(values: FormValues, existing?: Product): Product {
   };
 }
 
-const baseInputClass =
-  "p-2 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500";
-const inputClass = `${baseInputClass} w-full`;
-const smallInputClass = `${baseInputClass} sm:w-32 w-24`;
-
 function Field({
   id,
   label,
@@ -78,11 +73,8 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="mb-4">
-      <label
-        htmlFor={id}
-        className="block mb-2 text-sm font-medium text-gray-900"
-      >
+    <div>
+      <label htmlFor={id} className="label">
         {label}
       </label>
       {children}
@@ -112,12 +104,12 @@ export default function ProductFormModal({
 
   return (
     <Modal onClose={onClose}>
-      <div className="px-6 py-6">
-        <h3 className="mb-4 text-xl font-bold text-gray-900">
+      <div className="p-6">
+        <h3 className="mb-5 pr-8 text-lg font-bold text-slate-900">
           {product ? `Edit ${product.name}` : "Add Product"}
         </h3>
         <form
-          className="space-y-6"
+          className="space-y-4"
           onSubmit={handleSubmit((values) =>
             onSubmit(toProduct(values, product)),
           )}
@@ -125,7 +117,7 @@ export default function ProductFormModal({
           {errorMessages.map((message) => (
             <p
               key={message}
-              className="text-purple-500 mb-2 px-4 py-2 bg-purple-50 rounded-lg font-bold text-sm"
+              className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700"
             >
               • {message}
             </p>
@@ -138,17 +130,17 @@ export default function ProductFormModal({
                 required: "Product name is required",
                 validate: (v) => v.trim() !== "" || "Product name is required",
               })}
-              className={inputClass}
+              className="input"
             />
           </Field>
 
-          <div className="flex justify-between">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field id="size" label="Size">
               <input
                 id="size"
                 type="text"
                 {...register("size")}
-                className={smallInputClass}
+                className="input"
               />
             </Field>
             <Field id="sku" label="SKU">
@@ -156,15 +148,11 @@ export default function ProductFormModal({
                 id="sku"
                 type="text"
                 {...register("sku")}
-                className={smallInputClass}
+                className="input"
               />
             </Field>
             <Field id="status" label="Status">
-              <select
-                id="status"
-                {...register("status")}
-                className={smallInputClass}
-              >
+              <select id="status" {...register("status")} className="input">
                 {PRODUCT_STATUSES.map((status) => (
                   <option key={status} value={status}>
                     {status}
@@ -174,7 +162,7 @@ export default function ProductFormModal({
             </Field>
           </div>
 
-          <div className="flex justify-between">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field id="purchasePrice" label="Purchase Price">
               <input
                 id="purchasePrice"
@@ -186,7 +174,7 @@ export default function ProductFormModal({
                     (!Number.isNaN(v) && v >= 0) ||
                     "Purchase price is required",
                 })}
-                className={smallInputClass}
+                className="input"
               />
             </Field>
             <Field id="salePrice" label="Sale Price">
@@ -195,15 +183,11 @@ export default function ProductFormModal({
                 type="number"
                 step={0.01}
                 {...register("salePrice", { valueAsNumber: true })}
-                className={smallInputClass}
+                className="input"
               />
             </Field>
             <Field id="platform" label="Platform">
-              <select
-                id="platform"
-                {...register("platform")}
-                className={smallInputClass}
-              >
+              <select id="platform" {...register("platform")} className="input">
                 <option value="">Select Platform</option>
                 {PLATFORMS.map((platform) => (
                   <option key={platform} value={platform}>
@@ -214,13 +198,9 @@ export default function ProductFormModal({
             </Field>
           </div>
 
-          <div className="flex gap-3 justify-between">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field id="category" label="Category">
-              <select
-                id="category"
-                {...register("category")}
-                className={smallInputClass}
-              >
+              <select id="category" {...register("category")} className="input">
                 <option value="">Select Category</option>
                 {PRODUCT_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
@@ -236,7 +216,7 @@ export default function ProductFormModal({
                 {...register("purchaseDate", {
                   required: "Purchase date is required",
                 })}
-                className={smallInputClass}
+                className="input"
               />
             </Field>
             <Field id="saleDate" label="Sale Date">
@@ -244,7 +224,7 @@ export default function ProductFormModal({
                 id="saleDate"
                 type="date"
                 {...register("saleDate")}
-                className={smallInputClass}
+                className="input"
               />
             </Field>
           </div>
@@ -254,16 +234,20 @@ export default function ProductFormModal({
               id="notes"
               maxLength={32}
               {...register("notes")}
-              className={inputClass}
+              className="input"
             />
           </Field>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-green-500 hover:bg-green-600 border border-green-600 py-1.5 text-center text-white transition-all disabled:opacity-60"
+            className="btn-primary w-full"
           >
-            {product ? "Save Changes" : "Create"}
+            {isSubmitting
+              ? "Saving..."
+              : product
+                ? "Save Changes"
+                : "Add Product"}
           </button>
         </form>
       </div>

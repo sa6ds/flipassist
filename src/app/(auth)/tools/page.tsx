@@ -24,9 +24,12 @@ export default function ToolsPage() {
 
   return (
     <>
-      <Header pageTitle="Tools" />
+      <Header
+        pageTitle="Tools"
+        description="Utilities for checkout prep, sizing and sharing links."
+      />
       <div className="mx-8 my-8">
-        <div className="space-y-4">
+        <div className="space-y-3">
           {TOOLS.map(({ id, Component }) => (
             <Component
               key={id}

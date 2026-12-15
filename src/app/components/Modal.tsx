@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+"use client";
+import { useEffect, type ReactNode } from "react";
 
-/** Centered dialog with a dimmed backdrop and a close (×) button. */
+/** Centered dialog with a dimmed backdrop. Closes on Escape or backdrop click. */
 export default function Modal({
   onClose,
   children,
@@ -10,22 +11,30 @@ export default function Modal({
   children: ReactNode;
   className?: string;
 }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed top-0 left-0 right-0 z-50 w-full h-screen flex justify-center items-center bg-black bg-opacity-40"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className={`relative mx-4 md:mx-14 w-full sm:w-[500px] bg-white rounded-lg shadow ${className}`}
+        className={`relative max-h-[90vh] w-full overflow-y-auto rounded-xl bg-white shadow-xl sm:w-[520px] ${className}`}
       >
         <button
           type="button"
-          className="absolute top-3 right-2.5 z-10 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ml-auto inline-flex justify-center items-center"
+          className="btn-ghost absolute right-3 top-3 z-10 h-8 w-8 p-0"
           onClick={onClose}
+          aria-label="Close"
         >
           <svg
-            className="w-3 h-3"
+            className="h-3 w-3"
             aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -39,7 +48,6 @@ export default function Modal({
               d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
             />
           </svg>
-          <span className="sr-only">Close modal</span>
         </button>
         {children}
       </div>

@@ -6,23 +6,37 @@ interface SummaryCardProps {
   title: string;
   value: string | number;
   tooltip: string;
+  tone?: "default" | "positive" | "negative";
 }
+
+const VALUE_TONE = {
+  default: "text-slate-900",
+  positive: "text-green-600",
+  negative: "text-red-600",
+};
 
 export const SummaryCard = ({
   icon: Icon,
   title,
   value,
   tooltip,
+  tone = "default",
 }: SummaryCardProps) => (
-  <div className="mb-5 w-full rounded-md bg-white px-4 py-4 shadow-md">
-    <div className="flex pt-1">
-      <Icon size={32} className="mt-0.5" />
-      <div className="ml-auto">
-        <Tooltip title={tooltip}>
-          <p className="text-3xl text-slate-900 font-bold">{value}</p>
-        </Tooltip>
+  <div className="card p-5">
+    <div className="flex items-center justify-between">
+      <Tooltip title={tooltip}>
+        <h2 className="cursor-help text-sm font-semibold text-gray-500 underline decoration-gray-300 decoration-dotted underline-offset-4">
+          {title}
+        </h2>
+      </Tooltip>
+      <div className="rounded-lg bg-purple-50 p-2 text-purple-600">
+        <Icon size={18} />
       </div>
     </div>
-    <h2 className="mt-8 text-xl">{title}</h2>
+    <p
+      className={`mt-3 text-2xl font-bold tabular-nums tracking-tight ${VALUE_TONE[tone]}`}
+    >
+      {value}
+    </p>
   </div>
 );

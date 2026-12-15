@@ -51,10 +51,7 @@ export default function LinkShortener({ expanded, onToggle }: ToolProps) {
     >
       <div className="space-y-4">
         <div className="space-y-2">
-          <label
-            htmlFor="longUrl"
-            className="block text-sm font-medium text-gray-700"
-          >
+          <label htmlFor="longUrl" className="label">
             Long URL
           </label>
           <input
@@ -63,22 +60,19 @@ export default function LinkShortener({ expanded, onToggle }: ToolProps) {
             value={longUrl}
             onChange={(e) => setLongUrl(e.target.value)}
             placeholder="Enter URL to shorten"
-            className="block w-full p-2 border border-gray-300 rounded-md"
+            className="input"
           />
         </div>
-        <button
-          onClick={shortenUrl}
-          className="min-w-[144px] text-sm bg-green-500 hover:bg-green-600 text-white whitespace-normal h-auto min-h-[40px] transition-all duration-200 p-2 rounded-md"
-        >
+        <button onClick={shortenUrl} className="btn-primary">
           Shorten URL
         </button>
         {shortUrl && (
-          <div className="mt-4 p-4 bg-gray-100 rounded-md">
+          <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
             <div className="flex justify-between items-center">
               <p className="text-sm font-medium break-all">{shortUrl}</p>
               <button
                 onClick={() => copyToClipboard(shortUrl)}
-                className="ml-2 px-2 py-1 text-xs bg-purple-500 text-white rounded hover:bg-purple-600"
+                className="btn-primary btn-sm ml-2"
               >
                 Copy
               </button>

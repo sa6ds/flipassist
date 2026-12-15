@@ -11,18 +11,18 @@ export default function ConfirmDeleteModal({
   onConfirm: () => void;
 }) {
   return (
-    <Modal onClose={onCancel} className="max-h-[80vh] flex flex-col">
-      <div className="px-6 py-6 overflow-y-auto">
+    <Modal onClose={onCancel}>
+      <div className="p-6 pr-12">
         {names.length === 1 ? (
-          <h3 className="mb-4 text-xl text-gray-900">
+          <h3 className="text-lg font-bold text-slate-900">
             Are you sure you want to delete {names[0]}?
           </h3>
         ) : (
           <>
-            <h3 className="mb-4 text-xl text-gray-900">
+            <h3 className="text-lg font-bold text-slate-900">
               Are you sure you want to delete the following items?
             </h3>
-            <ul className="mb-4 list-disc list-inside text-gray-900 max-h-[40vh] overflow-y-auto">
+            <ul className="mt-3 max-h-[40vh] list-inside list-disc overflow-y-auto text-sm text-slate-700">
               {names.map((name, i) => (
                 <li key={i}>{name}</li>
               ))}
@@ -30,18 +30,12 @@ export default function ConfirmDeleteModal({
           </>
         )}
       </div>
-      <div className="px-6 py-4 border-t bg-gray-50 rounded-b-lg">
-        <div className="flex justify-end gap-4">
-          <button
-            className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300"
-            onClick={onCancel}
-          >
+      <div className="rounded-b-xl border-t border-gray-100 bg-gray-50 px-6 py-4">
+        <div className="flex justify-end gap-2">
+          <button className="btn-secondary" onClick={onCancel}>
             Cancel
           </button>
-          <button
-            className="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600"
-            onClick={onConfirm}
-          >
+          <button className="btn-danger" onClick={onConfirm}>
             Delete
           </button>
         </div>

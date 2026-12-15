@@ -2,9 +2,48 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Shared UI primitives for the signed-in app. Use these instead of
+   re-typing long class strings so buttons, inputs and cards stay consistent. */
+@layer components {
+  .card {
+    @apply rounded-xl border border-gray-200 bg-white shadow-sm;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-purple-600 text-white shadow-sm hover:bg-purple-700;
+  }
+  .btn-secondary {
+    @apply btn border border-gray-200 bg-white text-slate-700 shadow-sm hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700;
+  }
+  .btn-danger {
+    @apply btn bg-red-600 text-white shadow-sm hover:bg-red-700;
+  }
+  .btn-ghost {
+    @apply btn text-slate-600 hover:bg-gray-100 hover:text-slate-900;
+  }
+  .btn-sm {
+    @apply px-2.5 py-1 text-xs;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-slate-700;
+  }
+  .input {
+    @apply block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-gray-400 transition-colors focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 disabled:bg-gray-50;
+  }
+
+  .pill {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+}
+
 @font-face {
   font-family: "Satoshi";
-  src: url("./assets/fonts/satoshi-regular-webfont.woff2") format("woff2"),
+  src:
+    url("./assets/fonts/satoshi-regular-webfont.woff2") format("woff2"),
     url("./assets/fonts/satoshi-regular-webfont.woff") format("woff");
   font-weight: normal;
   font-style: normal;
@@ -12,7 +51,8 @@
 
 @font-face {
   font-family: "Satoshi";
-  src: url("./assets/fonts/satoshi-medium-webfont.woff2") format("woff2"),
+  src:
+    url("./assets/fonts/satoshi-medium-webfont.woff2") format("woff2"),
     url("./assets/fonts/satoshi-medium-webfont.woff") format("woff");
   font-weight: 600;
   font-style: normal;
@@ -20,7 +60,8 @@
 
 @font-face {
   font-family: "Satoshi";
-  src: url("./assets/fonts/satoshi-bold-webfont.woff2") format("woff2"),
+  src:
+    url("./assets/fonts/satoshi-bold-webfont.woff2") format("woff2"),
     url("./assets/fonts/satoshi-bold-webfont.woff") format("woff");
   font-weight: bold;
   font-style: normal;

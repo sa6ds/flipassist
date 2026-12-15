@@ -38,11 +38,18 @@ export function generateChartData(products: Product[]): ChartData<"line"> {
       date.toLocaleDateString("en-US", { month: "short", year: "numeric" }),
     ),
     datasets: [
-      { label: "Sales", data: salesData, borderColor: "#9333ea", tension: 0.3 },
       {
-        label: "Profits",
+        label: "Sales",
+        data: salesData,
+        borderColor: "#9333ea",
+        backgroundColor: "#9333ea",
+        tension: 0.3,
+      },
+      {
+        label: "Profit",
         data: profitData,
-        borderColor: "#111827",
+        borderColor: "#0f172a",
+        backgroundColor: "#0f172a",
         tension: 0.3,
       },
     ],

@@ -10,6 +10,7 @@ import { timeSince } from "@/app/utils/dateUtils";
 import { getUserBadge } from "@/app/utils/badgeUtils";
 import ProBadge from "@/app/components/ProBadge";
 import Link from "next/link";
+import Modal from "@/app/components/Modal";
 import PencilIcon from "@/app/assets/icons/settings/PencilIcon";
 import toast from "react-hot-toast";
 import { useUserData } from "@/app/hooks/useUserData";
@@ -105,17 +106,14 @@ export default function Settings() {
 
   return (
     <>
-      <Header pageTitle="Settings" />
+      <Header
+        pageTitle="Settings"
+        description="Manage your profile and subscription."
+      />
       <div className="mx-8 my-8">
         {user && userData ? (
-          <div className="p-6 bg-white shadow-md rounded-lg">
-            {/* Header Section */}
-            <div className="border-b pb-4 mb-6">
-              <h2 className="text-xl font-semibold">User Profile</h2>
-              <p className="text-sm text-gray-500 text-wrap">
-                Manage your account settings and preferences.
-              </p>
-            </div>
+          <div className="card max-w-3xl p-6">
+            <h2 className="mb-6 font-semibold text-slate-900">Profile</h2>
 
             {/* Content Section */}
             <div className="space-y-6">
@@ -182,7 +180,7 @@ export default function Settings() {
                       onChange={(e) => setNewDisplayName(e.target.value)}
                       placeholder={user.displayName ?? ""}
                       disabled={isUpdating}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                      className="input flex-1"
                     />
                     <button
                       onClick={() => {
@@ -190,11 +188,7 @@ export default function Settings() {
                         setIsEditingName(false);
                       }}
                       disabled={isUpdating || !newDisplayName.trim()}
-                      className={`px-4 py-2 text-sm font-medium text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 ${
-                        isUpdating || !newDisplayName.trim()
-                          ? "bg-gray-400 cursor-not-allowed"
-                          : "bg-purple-600 hover:bg-purple-700"
-                      }`}
+                      className="btn-primary"
                     >
                       {isUpdating ? "Saving..." : "Save"}
                     </button>
@@ -203,7 +197,7 @@ export default function Settings() {
                         setIsEditingName(false);
                         setNewDisplayName("");
                       }}
-                      className="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200"
+                      className="btn-secondary"
                     >
                       Cancel
                     </button>
@@ -239,8 +233,10 @@ export default function Settings() {
 
               {/* Subscription Section */}
               <div className="border-t pt-6 mt-6">
-                <h3 className="text-lg font-semibold mb-4">Subscription</h3>
-                <div className="bg-gray-50 rounded-lg p-6 space-y-4">
+                <h3 className="mb-4 font-semibold text-slate-900">
+                  Subscription
+                </h3>
+                <div className="space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-5">
                   {isPro ? (
                     <>
                       <div className="flex items-center justify-between">
@@ -257,7 +253,7 @@ export default function Settings() {
                       </p>
                       <button
                         onClick={handleManageSubscription}
-                        className="inline-block px-4 py-2 text-sm font-medium text-purple-600 bg-purple-50 rounded-md hover:bg-purple-100"
+                        className="btn-secondary"
                       >
                         Manage Subscription
                       </button>
@@ -299,10 +295,7 @@ export default function Settings() {
                         Upgrade to Pro for unlimited inventory items and premium
                         features.
                       </p>
-                      <Link
-                        href="/upgrade"
-                        className="inline-block px-4 py-2 text-sm font-medium text-white bg-purple-500 rounded-md hover:bg-purple-600"
-                      >
+                      <Link href="/upgrade" className="btn-primary">
                         Upgrade to Pro
                       </Link>
                     </>
@@ -311,16 +304,13 @@ export default function Settings() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex justify-start gap-4">
-                <button
-                  onClick={handleLogout}
-                  className="px-4 py-2 text-sm font-medium text-white bg-green-500 rounded-md hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                >
+              <div className="flex flex-wrap justify-start gap-2 border-t border-gray-100 pt-6">
+                <button onClick={handleLogout} className="btn-secondary">
                   Logout
                 </button>
                 <button
                   onClick={openModal}
-                  className="px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                  className="btn-ghost text-red-600 hover:bg-red-50 hover:text-red-700"
                 >
                   Delete Account
                 </button>
@@ -331,39 +321,37 @@ export default function Settings() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[100]">
-          <div className="bg-white p-6 rounded-lg shadow-lg">
-            <h2 className="text-xl font-bold mb-4">Confirm Account Deletion</h2>
-            <p className="mb-4">
-              Please type <strong>delete</strong> to confirm.
+        <Modal onClose={closeModal}>
+          <div className="p-6 pr-12">
+            <h2 className="text-lg font-bold text-slate-900">
+              Delete your account?
+            </h2>
+            <p className="mt-2 text-sm text-gray-600 text-wrap">
+              This permanently deletes your account and inventory. Type{" "}
+              <strong>delete</strong> to confirm.
             </p>
             <input
               type="text"
+              aria-label="Type delete to confirm"
               value={deleteInput}
               onChange={(e) => setDeleteInput(e.target.value)}
-              className="border p-2 mb-4 w-full"
+              className="input mt-4"
+              autoFocus
             />
-            <div className="flex justify-end gap-4">
-              <button
-                onClick={closeModal}
-                className="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleDeleteAccount}
-                disabled={deleteInput !== "delete"}
-                className={`px-4 py-2 rounded-lg ${
-                  deleteInput === "delete"
-                    ? "bg-red-500 text-white hover:bg-red-600"
-                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                }`}
-              >
-                Delete
-              </button>
-            </div>
           </div>
-        </div>
+          <div className="flex justify-end gap-2 rounded-b-xl border-t border-gray-100 bg-gray-50 px-6 py-4">
+            <button onClick={closeModal} className="btn-secondary">
+              Cancel
+            </button>
+            <button
+              onClick={handleDeleteAccount}
+              disabled={deleteInput !== "delete"}
+              className="btn-danger"
+            >
+              Delete Account
+            </button>
+          </div>
+        </Modal>
       )}
     </>
   );

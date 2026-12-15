@@ -92,10 +92,7 @@ export default function ShoeSizeConverter({ expanded, onToggle }: ToolProps) {
     >
       <div className="space-y-4">
         <div className="space-y-2">
-          <label
-            htmlFor="shoeSize"
-            className="block text-sm font-medium text-gray-700"
-          >
+          <label htmlFor="shoeSize" className="label">
             Shoe Size
           </label>
           <input
@@ -104,38 +101,32 @@ export default function ShoeSizeConverter({ expanded, onToggle }: ToolProps) {
             value={shoeSize}
             onChange={(e) => setShoeSize(e.target.value)}
             placeholder="Enter shoe size"
-            className="block w-full p-2 border border-gray-300 rounded-md"
+            className="input"
           />
         </div>
         <div className="space-y-2">
-          <label
-            htmlFor="sizeCategory"
-            className="block text-sm font-medium text-gray-700"
-          >
+          <label htmlFor="sizeCategory" className="label">
             Category
           </label>
           <select
             id="sizeCategory"
             value={sizeCategory}
             onChange={(e) => setSizeCategory(e.target.value as SizeCategory)}
-            className="block w-full p-2 border border-gray-300 rounded-md"
+            className="input"
           >
             <option value="mens">Men&apos;s</option>
             <option value="womens">Women&apos;s</option>
           </select>
         </div>
         <div className="space-y-2">
-          <label
-            htmlFor="sizeType"
-            className="block text-sm font-medium text-gray-700"
-          >
+          <label htmlFor="sizeType" className="label">
             Size Type
           </label>
           <select
             id="sizeType"
             value={sizeType}
             onChange={(e) => setSizeType(e.target.value as SizeType)}
-            className="block w-full p-2 border border-gray-300 rounded-md"
+            className="input"
           >
             <option value="US">US</option>
             <option value="UK">UK</option>
@@ -143,27 +134,24 @@ export default function ShoeSizeConverter({ expanded, onToggle }: ToolProps) {
             <option value="CM">CM</option>
           </select>
         </div>
-        <button
-          onClick={convertShoeSize}
-          className="min-w-[144px] text-sm bg-green-500 hover:bg-green-600 text-white whitespace-normal h-auto min-h-[40px] transition-all duration-200 p-2 rounded-md"
-        >
+        <button onClick={convertShoeSize} className="btn-primary">
           Convert Size
         </button>
         {convertedSizes && (
           <div className="mt-4 grid grid-cols-4 gap-4 text-center">
-            <div className="p-4 bg-gray-100 rounded-md">
+            <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
               <h4 className="font-semibold">US</h4>
               <p className="text-2xl font-bold">{convertedSizes.US}</p>
             </div>
-            <div className="p-4 bg-gray-100 rounded-md">
+            <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
               <h4 className="font-semibold">UK</h4>
               <p className="text-2xl font-bold">{convertedSizes.UK}</p>
             </div>
-            <div className="p-4 bg-gray-100 rounded-md">
+            <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
               <h4 className="font-semibold">EU</h4>
               <p className="text-2xl font-bold">{convertedSizes.EU}</p>
             </div>
-            <div className="p-4 bg-gray-100 rounded-md">
+            <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
               <h4 className="font-semibold">CM</h4>
               <p className="text-2xl font-bold">{convertedSizes.CM}</p>
             </div>

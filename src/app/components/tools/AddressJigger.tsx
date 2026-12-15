@@ -63,10 +63,7 @@ export default function AddressJigger({ expanded, onToggle }: ToolProps) {
     >
       <div className="space-y-4">
         <div className="space-y-2">
-          <label
-            htmlFor="address"
-            className="block text-sm font-medium text-gray-700"
-          >
+          <label htmlFor="address" className="label">
             Original Address
           </label>
           <input
@@ -74,35 +71,32 @@ export default function AddressJigger({ expanded, onToggle }: ToolProps) {
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="Enter your address"
-            className="block w-full p-2 border border-gray-300 rounded-md"
+            className="input"
           />
         </div>
-        <button
-          onClick={generateJiggedAddresses}
-          className="min-w-[144px] text-sm bg-green-500 hover:bg-green-600 text-white whitespace-normal h-auto min-h-[40px] transition-all duration-200 p-2 rounded-md"
-        >
+        <button onClick={generateJiggedAddresses} className="btn-primary">
           Generate Jigged Addresses
         </button>
         {jiggedAddresses.length > 0 && (
           <div>
-            <div className="flex justify-between items-center mb-2">
+            <div className="mb-2 flex items-center justify-between">
               <h4 className="font-semibold">Jigged Addresses:</h4>
-              <div className="space-x-2">
+              <div className="flex gap-2">
                 <button
                   onClick={() => copyToClipboard(jiggedAddresses.join("\n"))}
-                  className="px-2 py-1 text-xs bg-purple-500 text-white rounded hover:bg-purple-600"
+                  className="btn-primary btn-sm"
                 >
                   {copyLabel}
                 </button>
                 <button
                   onClick={() => setJiggedAddresses([])}
-                  className="px-2 py-1 text-xs bg-gray-500 text-white rounded hover:bg-gray-600"
+                  className="btn-secondary btn-sm"
                 >
                   Clear
                 </button>
               </div>
             </div>
-            <div className="h-[200px] w-full rounded-md border p-4 overflow-y-auto">
+            <div className="h-[200px] w-full overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-4">
               <div className="space-y-2">
                 {jiggedAddresses.map((addr, index) => (
                   <div key={index} className="flex items-center">

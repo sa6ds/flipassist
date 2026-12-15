@@ -65,13 +65,31 @@ export default function Dashboard() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        elements: { point: { radius: 2, hoverRadius: 5 } },
         scales: {
-          x: { ticks: { maxTicksLimit: 8, maxRotation: 45, minRotation: 45 } },
-          y: { beginAtZero: true },
+          x: {
+            grid: { display: false },
+            ticks: { maxTicksLimit: 8, maxRotation: 0, color: "#6b7280" },
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: "#f3f4f6" },
+            border: { display: false },
+            ticks: {
+              color: "#6b7280",
+              callback: (value) => formatCurrency(Number(value)),
+            },
+          },
         },
         plugins: {
           legend: {
-            labels: { usePointStyle: true, pointStyle: "rectRounded" },
+            align: "end",
+            labels: {
+              usePointStyle: true,
+              pointStyle: "rectRounded",
+              boxHeight: 8,
+            },
           },
         },
       },
@@ -81,42 +99,58 @@ export default function Dashboard() {
 
   return (
     <>
-      <Header pageTitle="Dashboard" />
-      <div className="mx-8 my-8">
-        <div className="mb-14 mt-10 xl:flex xl:justify-between xl:gap-[5%]">
+      <Header
+        pageTitle="Dashboard"
+        description="Your reselling business at a glance."
+      />
+      <div className="mx-8 my-8 space-y-6">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
             icon={ArchiveIcon}
             title="Total Inventory"
             value={totals.count}
-            tooltip="The Total Inventory refers to the overall quantity of items in your inventory."
+            tooltip="The overall number of items in your inventory."
           />
           <SummaryCard
             icon={PackageIcon}
             title="Inventory Value"
             value={formatCurrency(totals.inventoryValue)}
-            tooltip="The Inventory Value is the total worth of unsold items in your inventory."
+            tooltip="The total purchase cost of unsold items in your inventory."
           />
           <SummaryCard
             icon={TagIcon}
             title="Total Sales"
             value={formatCurrency(totals.sales)}
-            tooltip="The Total Sales represents the cumulative amount earned from all sales, including the product cost."
+            tooltip="Cumulative revenue from all sales, including product cost."
           />
           <SummaryCard
             icon={DollarIcon}
             title="Total Profit"
             value={formatCurrency(totals.profit)}
-            tooltip="The Total Profit is the amount earned from sales minus the product cost."
+            tone={
+              totals.profit < 0
+                ? "negative"
+                : totals.profit > 0
+                  ? "positive"
+                  : "default"
+            }
+            tooltip="Revenue from sales minus what you paid for those items."
           />
         </div>
 
-        <div className="mt-14 xl:flex">
-          <div className="mb-16 flex h-96 items-center justify-center rounded-md p-4 shadow-md md:h-[525px] xl:mb-0 xl:w-7/12 bg-white">
-            <canvas
-              aria-label="Sales and profit chart"
-              role="img"
-              ref={chartRef}
-            />
+        <div className="grid gap-6 xl:grid-cols-3">
+          <div className="card p-5 xl:col-span-2">
+            <h2 className="font-semibold text-slate-900">Sales &amp; Profit</h2>
+            <p className="text-sm text-gray-500">
+              Cumulative, by month of sale
+            </p>
+            <div className="relative mt-4 h-80 md:h-[420px]">
+              <canvas
+                aria-label="Sales and profit chart"
+                role="img"
+                ref={chartRef}
+              />
+            </div>
           </div>
           <RecentActivity products={recentActivity} />
         </div>

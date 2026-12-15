@@ -2,9 +2,10 @@ import Image from "next/image";
 import React from "react";
 import trashIcon from "@/app/assets/icons/inventory/trash.svg";
 import editIcon from "@/app/assets/icons/inventory/edit.svg";
+import StatusPill from "@/app/components/StatusPill";
 import type { Product } from "@/app/types";
 import { formatCurrency } from "@/app/utils/format";
-import { stockXSearchUrl } from "./Table";
+import { profitOf, stockXSearchUrl } from "./Table";
 
 interface Props {
   filteredProducts: Product[];
@@ -13,6 +14,18 @@ interface Props {
   handleSelectProduct: (productId: string) => void;
   selectedProducts: string[];
   isEditMode: boolean;
+}
+
+function Detail({ label, value }: { label: string; value?: React.ReactNode }) {
+  if (value == null || value === "") return null;
+  return (
+    <div>
+      <dt className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-sm text-slate-700">{value}</dd>
+    </div>
+  );
 }
 
 const MobileTable: React.FC<Props> = ({
@@ -24,144 +37,113 @@ const MobileTable: React.FC<Props> = ({
   isEditMode,
 }) => {
   return (
-    <div className="justify-center sm:flex sm:flex-wrap sm:gap-5 xl:hidden">
+    <div className="mb-16 mt-6 grid gap-4 sm:grid-cols-2 xl:hidden">
       {filteredProducts.map((product) => {
+        const profit = profitOf(product);
+        const selected = selectedProducts.includes(product.id);
         return (
-          <div key={product.id}>
-            <div className="mt-8 h-fit bg-white rounded-md px-5 py-5 shadow-md sm:w-[450px]">
-              <div className="flex gap-2 ">
-                {isEditMode && (
-                  <input
-                    type="checkbox"
-                    className="w-5 h-5 my-auto"
-                    checked={selectedProducts.includes(product.id)}
-                    onChange={() => handleSelectProduct(product.id)}
-                  />
+          <div
+            key={product.id}
+            className={`card p-5 ${selected ? "border-purple-300 ring-2 ring-purple-100" : ""}`}
+          >
+            <div className="flex items-start gap-3">
+              {isEditMode && (
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${product.name}`}
+                  className="mt-1 h-5 w-5 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                  checked={selected}
+                  onChange={() => handleSelectProduct(product.id)}
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                {isEditMode ? (
+                  <button
+                    className="block max-w-full truncate text-left font-bold text-slate-900"
+                    onClick={() => handleStartEditing(product)}
+                  >
+                    {product.name}
+                  </button>
+                ) : (
+                  <a
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={stockXSearchUrl(product.name)}
+                    className="block truncate font-bold text-slate-900 hover:text-purple-700"
+                  >
+                    {product.name}
+                  </a>
                 )}
-                <p
-                  className={`max-w-[300px] truncate text-lg font-extrabold ${
-                    isEditMode
-                      ? "text-gray-700 font-semibold cursor-pointer"
-                      : "text-blue-500"
-                  }`}
-                  onClick={() => isEditMode && handleStartEditing(product)}
+                <div className="mt-1.5">
+                  <StatusPill status={product.status} />
+                </div>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <button
+                  className="btn-ghost btn-sm"
+                  onClick={() => handleStartEditing(product)}
+                  aria-label={`Edit ${product.name}`}
                 >
-                  {isEditMode ? (
-                    <span>{product.name}</span>
-                  ) : (
-                    <a
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      href={stockXSearchUrl(product.name)}
-                    >
-                      {product.name}
-                    </a>
-                  )}
-                </p>
-                <div className="mt-1.5 ml-auto flex gap-3">
-                  <div>
-                    <button
-                      onClick={() => handleStartEditing(product)}
-                      aria-label={`Edit ${product.name}`}
-                    >
-                      <Image
-                        src={editIcon as string}
-                        alt="Edit Icon"
-                        className="not-highlightable w-5 text-red-700"
-                      />
-                    </button>
-                  </div>
-                  <div>
-                    <button
-                      onClick={() => deleteProduct(product.id)}
-                      aria-label={`Delete ${product.name}`}
-                    >
-                      <Image
-                        src={trashIcon as string}
-                        alt="Trash Icon"
-                        className="not-highlightable w-5 text-red-700"
-                      />
-                    </button>
-                  </div>
-                </div>
+                  <Image
+                    src={editIcon}
+                    alt=""
+                    className="not-highlightable w-4"
+                  />
+                </button>
+                <button
+                  className="btn-ghost btn-sm hover:bg-red-50"
+                  onClick={() => deleteProduct(product.id)}
+                  aria-label={`Delete ${product.name}`}
+                >
+                  <Image
+                    src={trashIcon}
+                    alt=""
+                    className="not-highlightable w-4"
+                  />
+                </button>
               </div>
-              <div className="xsm:flex">
-                <div>
-                  {product.size && (
-                    <>
-                      <p className="mt-4 font-bold">Size:</p> {product.size}
-                    </>
-                  )}
-                  {product.platform && (
-                    <>
-                      <p className="mt-4 font-bold">Platform:</p>
-                      {product.platform}
-                    </>
-                  )}
-                  <p className="mt-4 font-bold">Purchase Date: </p>
-                  {product.purchaseDate}
-                  <p className="mt-4 font-bold">Purchase Price: </p>
+            </div>
+
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
+              <Detail label="Size" value={product.size} />
+              <Detail label="SKU" value={product.sku} />
+              <Detail label="Platform" value={product.platform} />
+              <Detail label="Category" value={product.category} />
+              <Detail label="Purchased" value={product.purchaseDate} />
+              <Detail label="Sold" value={product.saleDate} />
+            </dl>
+
+            {product.notes && (
+              <p className="mt-4 whitespace-break-spaces rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-600">
+                {product.notes}
+              </p>
+            )}
+
+            <div className="mt-4 flex items-end justify-between border-t border-gray-100 pt-4 text-sm tabular-nums">
+              <div>
+                <p className="text-xs text-gray-400">Cost</p>
+                <p className="font-semibold text-slate-900">
                   {formatCurrency(product.purchasePrice)}
-                </div>
-                <div className="ml-auto">
-                  {product.sku && (
-                    <>
-                      <p className="mt-4 font-bold">SKU:</p>
-                      {product.sku}
-                    </>
-                  )}
-                  {product.saleDate && (
-                    <>
-                      <p className="mt-4 font-bold">Sale Date:</p>
-                      {product.saleDate}
-                    </>
-                  )}
-                  {product.salePrice != null && (
-                    <>
-                      <p className="mt-4 font-bold">Sale Price:</p>
-                      {formatCurrency(product.salePrice)}
-                    </>
-                  )}
-                </div>
+                </p>
               </div>
-              {product.notes && (
-                <div className="mt-8">
-                  <p className="font-bold">Notes:</p>
-                  <p className="whitespace-break-spaces">{product.notes}</p>
+              {product.salePrice != null && (
+                <div className="text-center">
+                  <p className="text-xs text-gray-400">Sold for</p>
+                  <p className="font-semibold text-slate-900">
+                    {formatCurrency(product.salePrice)}
+                  </p>
                 </div>
               )}
-
-              <div className="mt-5 flex">
-                <div
-                  className={`flex shadow-md items-center rounded-2xl ${
-                    product.status === "Listed"
-                      ? "bg-yellow-200"
-                      : product.status === "Unlisted"
-                        ? "bg-gray-200"
-                        : "bg-green-200"
-                  } px-8 py-1`}
-                >
-                  <p>{product.status}</p>
+              {profit != null && (
+                <div className="text-right">
+                  <p className="text-xs text-gray-400">Profit</p>
+                  <p
+                    className={`font-bold ${profit < 0 ? "text-red-600" : "text-green-600"}`}
+                  >
+                    {formatCurrency(profit)}
+                  </p>
                 </div>
-                {product.salePrice != null ? (
-                  <div className="ml-auto flex items-center rounded-md shadow-md px-4 py-2">
-                    <p>
-                      Profit:{" "}
-                      <span
-                        className={
-                          product.salePrice - product.purchasePrice > 0
-                            ? "text-green-500"
-                            : "text-red-500"
-                        }
-                      >
-                        {formatCurrency(
-                          product.salePrice - product.purchasePrice,
-                        )}
-                      </span>
-                    </p>
-                  </div>
-                ) : null}
-              </div>
+              )}
             </div>
           </div>
         );

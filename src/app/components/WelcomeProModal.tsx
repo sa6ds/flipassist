@@ -1,3 +1,5 @@
+import Modal from "./Modal";
+
 interface WelcomeProModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -10,8 +12,8 @@ export default function WelcomeProModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
-      <div className="relative mx-4 md:mx-14 w-full max-w-[500px] bg-white rounded-lg shadow-lg p-6">
+    <Modal onClose={onClose}>
+      <div className="p-6">
         <div className="mb-4">
           <div className="flex justify-center mb-4">
             <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center">
@@ -30,14 +32,14 @@ export default function WelcomeProModal({
               </svg>
             </div>
           </div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2 text-center">
+          <h3 className="mb-2 text-center text-xl font-bold text-slate-900">
             Welcome to Pro! 🎉
           </h3>
-          <div className="space-y-3 text-gray-600">
+          <div className="space-y-3 text-sm text-gray-600">
             <p className="text-center">
               Thank you for upgrading to Pro! You now have access to:
             </p>
-            <ul className="list-disc pl-5 space-y-1">
+            <ul className="mx-auto w-fit list-disc space-y-1 pl-5">
               <li>Unlimited inventory items</li>
               <li>Monitor updates</li>
               <li>CSV import/export</li>
@@ -47,14 +49,11 @@ export default function WelcomeProModal({
         </div>
 
         <div className="flex justify-center">
-          <button
-            onClick={onClose}
-            className="px-6 py-2 text-sm font-medium text-white bg-purple-500 rounded-md hover:bg-purple-600"
-          >
+          <button onClick={onClose} className="btn-primary px-6">
             Get Started
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

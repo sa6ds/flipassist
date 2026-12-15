@@ -16,6 +16,7 @@ import { ItemLimitError, useInventory } from "@/app/hooks/useInventory";
 import { downloadFile, parseProductsCSV, productsToCSV } from "@/app/utils/csv";
 import { formatDate } from "@/app/utils/dateUtils";
 import {
+  FREE_ITEM_LIMIT,
   PLATFORMS,
   PRODUCT_CATEGORIES,
   PRODUCT_STATUSES,
@@ -25,12 +26,9 @@ import type { Product } from "@/app/types";
 /** Which product form is open: none, a new product, or editing one. */
 type FormState = null | { mode: "add" } | { mode: "edit"; product: Product };
 
-const buttonClass =
-  "border bg-white hover:cursor-pointer hover:bg-purple-50 hover:text-purple-500 border-gray-200 rounded-md px-3 py-1.5 text-center transition-all flex items-center justify-center gap-2 sm:w-auto";
-
 const filterClass = (active: boolean) =>
-  `border hover:bg-purple-50 hover:text-purple-500 hover:cursor-pointer border-gray-200 h-10 rounded-md p-6 py-1.5 text-center transition-all ${
-    active ? "bg-purple-100 text-purple-600" : "bg-white text-slate-700"
+  `input w-auto cursor-pointer pr-8 ${
+    active ? "border-purple-300 bg-purple-50 text-purple-700" : ""
   }`;
 
 function FilterSelect({
@@ -223,97 +221,83 @@ export default function Inventory() {
     (id) => products.find((p) => p.id === id)?.name ?? "",
   );
 
+  const importExportMenu = isPro && (
+    <div className="relative">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".csv"
+        onChange={importFromCSV}
+        className="hidden"
+      />
+      <button
+        className="btn-secondary"
+        onClick={() => setShowImportExport((open) => !open)}
+        aria-expanded={showImportExport}
+      >
+        <DownloadIcon />
+        <span className="hidden sm:inline">Import/Export</span>
+      </button>
+      {showImportExport && (
+        <>
+          <div
+            className="fixed inset-0 z-10"
+            onClick={() => setShowImportExport(false)}
+          />
+          <div className="card absolute right-0 z-20 mt-2 w-44 py-1">
+            <button
+              className="flex w-full items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-gray-50"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <UploadIcon />
+              Import CSV
+            </button>
+            <button
+              className="flex w-full items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-gray-50"
+              onClick={exportToCSV}
+            >
+              <DownloadIcon />
+              Export CSV
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+
   return (
     <>
-      <Header pageTitle="Inventory" />
+      <Header
+        pageTitle="Inventory"
+        description={`${products.length} ${
+          products.length === 1 ? "item" : "items"
+        }${isPro ? "" : ` of ${FREE_ITEM_LIMIT} on the free plan`}`}
+        actions={
+          <>
+            {importExportMenu}
+            <button
+              onClick={() => setForm({ mode: "add" })}
+              className="btn-primary"
+            >
+              <PlusIcon />
+              Add Product
+            </button>
+          </>
+        }
+      />
 
-      <div className="mx-8 my-8">
-        <div className="xl:flex xl:items-center xl:gap-5">
+      <div className="mx-8 my-6">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
           <input
-            type="text"
-            placeholder="Search"
+            type="search"
+            placeholder="Search products"
             aria-label="Search products"
             value={searchWord}
             onChange={(event) => setSearchWord(event.target.value)}
-            className="border px-5 py-1.5 xl:w-4/12 border-gray-200 w-full rounded-lg flex"
+            className="input xl:max-w-sm"
           />
 
-          <div className="ml-auto mt-4 flex flex-wrap gap-3 xl:mt-0 xl:flex-nowrap">
-            <div className="gap-3 flex">
-              {isPro && (
-                <div className="relative">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".csv"
-                    onChange={importFromCSV}
-                    className="hidden"
-                  />
-                  <button
-                    className={`${buttonClass} h-[38px] min-w-[38px]`}
-                    onClick={() => setShowImportExport((open) => !open)}
-                  >
-                    <DownloadIcon />
-                    <span className="hidden sm:inline">Import/Export</span>
-                  </button>
-                  {showImportExport && (
-                    <>
-                      <div
-                        className="fixed inset-0 z-10"
-                        onClick={() => setShowImportExport(false)}
-                      />
-                      <div className="absolute left-0 sm:right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-20">
-                        <div className="py-1">
-                          <button
-                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                            onClick={() => fileInputRef.current?.click()}
-                          >
-                            <UploadIcon />
-                            <span className="ml-2">Import CSV</span>
-                          </button>
-                          <button
-                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                            onClick={exportToCSV}
-                          >
-                            <DownloadIcon />
-                            <span className="ml-2">Export CSV</span>
-                          </button>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-              <button
-                onClick={() => setForm({ mode: "add" })}
-                className={buttonClass}
-              >
-                <PlusIcon />
-                <span className="hidden sm:inline">Add Product</span>
-              </button>
-              {isEditMode && selectedProducts.length > 0 && (
-                <button
-                  onClick={() => setPendingDelete(selectedProducts)}
-                  className="border bg-red-500 text-white hover:cursor-pointer hover:bg-red-600 border-gray-200 rounded-md px-3 py-1.5 text-center transition-all"
-                >
-                  Delete Selected
-                </button>
-              )}
-              {isEditMode && (
-                <button
-                  onClick={handleSelectAll}
-                  className="border bg-purple-500 text-white hover:cursor-pointer hover:bg-purple-600 border-gray-200 rounded-md px-3 py-1.5 text-center transition-all"
-                >
-                  {selectAll ? "Deselect All" : "Select All"}
-                </button>
-              )}
-              <button
-                onClick={isEditMode ? exitEditMode : () => setIsEditMode(true)}
-                className="border bg-green-500 text-white hover:cursor-pointer hover:bg-green-600 border-gray-200 rounded-md px-3 py-1.5 text-center transition-all"
-              >
-                {isEditMode ? "Done" : "Edit"}
-              </button>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 xl:ml-auto">
             <FilterSelect
               label="Status"
               value={status}
@@ -332,28 +316,78 @@ export default function Inventory() {
               options={PRODUCT_CATEGORIES}
               onChange={setCategory}
             />
+
+            <div className="mx-1 hidden h-6 w-px bg-gray-200 sm:block" />
+
+            {isEditMode && (
+              <button onClick={handleSelectAll} className="btn-secondary">
+                {selectAll ? "Deselect All" : "Select All"}
+              </button>
+            )}
+            {isEditMode && selectedProducts.length > 0 && (
+              <button
+                onClick={() => setPendingDelete(selectedProducts)}
+                className="btn-danger"
+              >
+                Delete {selectedProducts.length}
+              </button>
+            )}
+            <button
+              onClick={isEditMode ? exitEditMode : () => setIsEditMode(true)}
+              className={isEditMode ? "btn-primary" : "btn-secondary"}
+            >
+              {isEditMode ? "Done" : "Select"}
+            </button>
           </div>
         </div>
 
-        <Table
-          filteredProducts={filteredProducts}
-          handleStartEditing={(product) => setForm({ mode: "edit", product })}
-          deleteProduct={(id) => setPendingDelete([id])}
-          handleSelectProduct={handleSelectProduct}
-          selectedProducts={selectedProducts}
-          isEditMode={isEditMode}
-          selectAll={selectAll}
-          handleSelectAll={handleSelectAll}
-        />
+        {products.length === 0 ? (
+          <div className="card mt-6 flex flex-col items-center px-6 py-16 text-center">
+            <div className="mb-4 rounded-full bg-purple-50 p-3 text-purple-600">
+              <PlusIcon />
+            </div>
+            <h2 className="font-semibold text-slate-900">No products yet</h2>
+            <p className="mt-1 max-w-sm text-sm text-gray-500 text-wrap">
+              Add your first item to start tracking purchases, sales and profit.
+            </p>
+            <button
+              onClick={() => setForm({ mode: "add" })}
+              className="btn-primary mt-5"
+            >
+              Add Product
+            </button>
+          </div>
+        ) : filteredProducts.length === 0 ? (
+          <p className="card mt-6 px-6 py-10 text-center text-sm text-gray-500">
+            No products match your search or filters.
+          </p>
+        ) : (
+          <>
+            <Table
+              filteredProducts={filteredProducts}
+              handleStartEditing={(product) =>
+                setForm({ mode: "edit", product })
+              }
+              deleteProduct={(id) => setPendingDelete([id])}
+              handleSelectProduct={handleSelectProduct}
+              selectedProducts={selectedProducts}
+              isEditMode={isEditMode}
+              selectAll={selectAll}
+              handleSelectAll={handleSelectAll}
+            />
 
-        <MobileTable
-          filteredProducts={filteredProducts}
-          handleStartEditing={(product) => setForm({ mode: "edit", product })}
-          deleteProduct={(id) => setPendingDelete([id])}
-          handleSelectProduct={handleSelectProduct}
-          selectedProducts={selectedProducts}
-          isEditMode={isEditMode}
-        />
+            <MobileTable
+              filteredProducts={filteredProducts}
+              handleStartEditing={(product) =>
+                setForm({ mode: "edit", product })
+              }
+              deleteProduct={(id) => setPendingDelete([id])}
+              handleSelectProduct={handleSelectProduct}
+              selectedProducts={selectedProducts}
+              isEditMode={isEditMode}
+            />
+          </>
+        )}
       </div>
 
       {form && (

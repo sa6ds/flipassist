@@ -26,17 +26,18 @@ export default function ToolCard({
   children,
 }: ToolCardProps) {
   return (
-    <div className="bg-white shadow-md rounded-lg">
+    <div className="card overflow-hidden">
       <button
-        className="w-full text-left cursor-pointer flex items-center justify-between p-4"
+        className="flex w-full cursor-pointer items-center justify-between p-4 text-left transition-colors hover:bg-gray-50"
+        aria-expanded={expanded}
         onClick={onToggle}
       >
         <div className="flex items-center">
-          <div className="mr-4 p-2 rounded-full bg-purple-50">
+          <div className="mr-4 rounded-lg bg-purple-50 p-2.5">
             <div className="text-purple-500">{icon}</div>
           </div>
           <div>
-            <h2 className="text-lg font-semibold">{title}</h2>
+            <h2 className="font-semibold text-slate-900">{title}</h2>
             <p className="text-sm text-wrap text-gray-500">{description}</p>
           </div>
         </div>

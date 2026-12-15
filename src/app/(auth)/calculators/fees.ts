@@ -112,6 +112,35 @@ export const GOAT_LOCATION_FEES: Record<string, number> = {
   Other: 30,
 };
 
+/** eBay categories as [value used by ebayFee, label shown in the picker]. */
+export const EBAY_CATEGORIES: [string, string][] = [
+  ["Most categories", "Most categories"],
+  ["Books & Magazines", "Books & Magazines"],
+  ["Movies & TV", "Movies & TV"],
+  ["Music", "Music"],
+  ["Coins & Paper Money > Bullion", "Coins & Paper Money > Bullion"],
+  [
+    "Clothing, Shoes & Accessories > Women > Women's Bags & Handbags",
+    "Women's Bags & Handbags",
+  ],
+  ["Jewelry & Watches", "Jewelry & Watches"],
+  [
+    "Jewelry & Watches > Watches, Parts & Accessories",
+    "Watches, Parts & Accessories",
+  ],
+  ["Art > Art NFTs", "Art NFTs"],
+  ["Select Collectibles categories", "Select Collectibles categories"],
+  [
+    "Select Business & Industrial categories",
+    "Select Business & Industrial categories",
+  ],
+  ["Musical Instruments & Gear > Guitars & Basses", "Guitars & Basses"],
+  [
+    "Select Clothing, Shoes & Accessories categories (Sneaker Fees)",
+    "Sneakers (Clothing, Shoes & Accessories)",
+  ],
+];
+
 function ebayFee(sale: number, category: string): number {
   switch (category) {
     case "Books & Magazines":
