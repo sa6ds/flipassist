@@ -1,10 +1,18 @@
-import { CircleDollarSign, Pencil, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CircleDollarSign,
+  Copy,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import React from "react";
 import CategoryIcon from "@/app/components/CategoryIcon";
 import StatusPill from "@/app/components/StatusPill";
 import type { Product } from "@/app/types";
 import { formatCurrency } from "@/app/utils/format";
 import { feesOf, profitOf } from "@/app/utils/profit";
+import type { Sort, SortKey } from "@/app/utils/sort";
 import { isSold } from "@/app/utils/stats";
 import DaysHeld from "./DaysHeld";
 
@@ -15,12 +23,15 @@ interface TableProps {
   filteredProducts: Product[];
   handleStartEditing: (product: Product) => void;
   handleSell: (product: Product) => void;
+  handleDuplicate: (product: Product) => void;
   deleteProduct: (productId: string) => void;
   handleSelectProduct: (productId: string) => void;
   selectedProducts: string[];
   isEditMode: boolean;
   selectAll: boolean;
   handleSelectAll: () => void;
+  sort: Sort | null;
+  onSort: (key: SortKey) => void;
 }
 
 const th =
@@ -32,16 +43,64 @@ const tdMoney = `${td} text-right tabular-nums`;
 const stickyRight = "sticky right-0 border-l border-line/[0.06] bg-surface";
 const checkbox = "h-4 w-4 cursor-pointer accent-purple-500";
 
+function SortableHeader({
+  label,
+  sortKey,
+  sort,
+  onSort,
+  alignRight = false,
+}: {
+  label: string;
+  sortKey: SortKey;
+  sort: Sort | null;
+  onSort: (key: SortKey) => void;
+  alignRight?: boolean;
+}) {
+  const active = sort?.key === sortKey;
+  const Arrow = sort?.direction === "asc" ? ArrowUp : ArrowDown;
+  return (
+    <th
+      className={alignRight ? thMoney : th}
+      aria-sort={
+        !active
+          ? undefined
+          : sort.direction === "asc"
+            ? "ascending"
+            : "descending"
+      }
+    >
+      <button
+        onClick={() => onSort(sortKey)}
+        className={`group inline-flex items-center gap-1 rounded uppercase tracking-wide transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/60 ${
+          alignRight ? "flex-row-reverse" : ""
+        } ${active ? "text-purple-300" : ""}`}
+      >
+        {label}
+        <Arrow
+          size={12}
+          aria-hidden="true"
+          className={
+            active ? "" : "opacity-0 transition-opacity group-hover:opacity-60"
+          }
+        />
+      </button>
+    </th>
+  );
+}
+
 const Table: React.FC<TableProps> = ({
   filteredProducts,
   handleStartEditing,
   handleSell,
+  handleDuplicate,
   deleteProduct,
   handleSelectProduct,
   selectedProducts,
   isEditMode,
   selectAll,
   handleSelectAll,
+  sort,
+  onSort,
 }) => {
   return (
     <div className="card mb-24 mt-6 hidden overflow-x-auto xl:block">
@@ -59,20 +118,78 @@ const Table: React.FC<TableProps> = ({
                 />
               </th>
             )}
-            <th className={th}>Name</th>
+            <SortableHeader
+              label="Name"
+              sortKey="name"
+              sort={sort}
+              onSort={onSort}
+            />
             <th className={th}>Size</th>
             <th className={th}>SKU</th>
-            <th className={th}>Status</th>
-            <th className={th}>Held</th>
-            <th className={thMoney}>Purchase</th>
-            <th className={thMoney}>Sale</th>
+            <SortableHeader
+              label="Status"
+              sortKey="status"
+              sort={sort}
+              onSort={onSort}
+            />
+            <SortableHeader
+              label="Held"
+              sortKey="held"
+              sort={sort}
+              onSort={onSort}
+            />
+            <SortableHeader
+              label="Purchase"
+              sortKey="purchase"
+              sort={sort}
+              onSort={onSort}
+              alignRight
+            />
+            <SortableHeader
+              label="Sale"
+              sortKey="sale"
+              sort={sort}
+              onSort={onSort}
+              alignRight
+            />
             <th className={thMoney}>Fees</th>
-            <th className={thMoney}>Profit</th>
-            <th className={th}>Platform</th>
-            <th className={th}>Category</th>
-            <th className={th}>Purchased</th>
-            <th className={th}>Sold</th>
-            <th className={th}>Added</th>
+            <SortableHeader
+              label="Profit"
+              sortKey="profit"
+              sort={sort}
+              onSort={onSort}
+              alignRight
+            />
+            <SortableHeader
+              label="Platform"
+              sortKey="platform"
+              sort={sort}
+              onSort={onSort}
+            />
+            <SortableHeader
+              label="Category"
+              sortKey="category"
+              sort={sort}
+              onSort={onSort}
+            />
+            <SortableHeader
+              label="Purchased"
+              sortKey="purchased"
+              sort={sort}
+              onSort={onSort}
+            />
+            <SortableHeader
+              label="Sold"
+              sortKey="sold"
+              sort={sort}
+              onSort={onSort}
+            />
+            <SortableHeader
+              label="Added"
+              sortKey="added"
+              sort={sort}
+              onSort={onSort}
+            />
             <th className={th}>Notes</th>
             <th className={`${th} ${stickyRight}`}>
               <span className="sr-only">Actions</span>
@@ -190,6 +307,14 @@ const Table: React.FC<TableProps> = ({
                         <CircleDollarSign size={14} />
                       </button>
                     )}
+                    <button
+                      className="btn-ghost btn-sm"
+                      onClick={() => handleDuplicate(product)}
+                      aria-label={`Duplicate ${product.name}`}
+                      title="Duplicate"
+                    >
+                      <Copy size={14} />
+                    </button>
                     <button
                       className="btn-ghost btn-sm"
                       onClick={() => handleStartEditing(product)}

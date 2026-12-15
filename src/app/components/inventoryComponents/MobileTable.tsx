@@ -1,4 +1,4 @@
-import { CircleDollarSign, Pencil, Trash2 } from "lucide-react";
+import { CircleDollarSign, Copy, Pencil, Trash2 } from "lucide-react";
 import React from "react";
 import CategoryIcon from "@/app/components/CategoryIcon";
 import StatusPill from "@/app/components/StatusPill";
@@ -14,6 +14,7 @@ interface Props {
   deleteProduct: (productId: string) => void;
   handleStartEditing: (product: Product) => void;
   handleSell: (product: Product) => void;
+  handleDuplicate: (product: Product) => void;
   handleSelectProduct: (productId: string) => void;
   selectedProducts: string[];
   isEditMode: boolean;
@@ -36,6 +37,7 @@ const MobileTable: React.FC<Props> = ({
   deleteProduct,
   handleStartEditing,
   handleSell,
+  handleDuplicate,
   handleSelectProduct,
   selectedProducts,
   isEditMode,
@@ -64,7 +66,7 @@ const MobileTable: React.FC<Props> = ({
               <div className="min-w-0 flex-1">
                 {isEditMode ? (
                   <button
-                    className="block max-w-full truncate text-left font-bold text-fg"
+                    className="line-clamp-2 max-w-full text-left font-bold text-fg"
                     onClick={() => handleStartEditing(product)}
                   >
                     {product.name}
@@ -74,7 +76,7 @@ const MobileTable: React.FC<Props> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     href={stockXSearchUrl(product.name)}
-                    className="block truncate font-bold text-fg hover:text-purple-300"
+                    className="line-clamp-2 font-bold text-fg hover:text-purple-300"
                   >
                     {product.name}
                   </a>
@@ -94,6 +96,14 @@ const MobileTable: React.FC<Props> = ({
                     <CircleDollarSign size={14} />
                   </button>
                 )}
+                <button
+                  className="btn-ghost btn-sm"
+                  onClick={() => handleDuplicate(product)}
+                  aria-label={`Duplicate ${product.name}`}
+                  title="Duplicate"
+                >
+                  <Copy size={14} />
+                </button>
                 <button
                   className="btn-ghost btn-sm"
                   onClick={() => handleStartEditing(product)}

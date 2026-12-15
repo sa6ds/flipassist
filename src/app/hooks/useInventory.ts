@@ -1,9 +1,11 @@
 import { useCallback, useEffect } from "react";
 import { doc, runTransaction } from "firebase/firestore";
+import { v4 as uuidv4 } from "uuid";
 import { db } from "@/lib/firebase";
 import type { Product, ProductStatus, UserDoc } from "@/app/types";
 import { DOWNGRADE_GRACE_DAYS, FREE_ITEM_LIMIT } from "@/app/constants";
-import { dateValue } from "@/app/utils/dateUtils";
+import { dateValue, formatDate } from "@/app/utils/dateUtils";
+import { isSold } from "@/app/utils/stats";
 import { useUserData } from "./useUserData";
 
 export class ItemLimitError extends Error {
@@ -43,6 +45,35 @@ export function useInventory() {
         throw new ItemLimitError();
       }
       return [...current, product];
+    });
+
+  /** Adds a copy right after the original. Copies of sold items start unsold. */
+  const duplicateProduct = (id: string) =>
+    updateProducts((current, data) => {
+      const index = current.findIndex((p) => p.id === id);
+      if (index === -1) throw new Error("Product no longer exists");
+      if (!data.isPro && current.length >= FREE_ITEM_LIMIT) {
+        throw new ItemLimitError();
+      }
+      const original = current[index];
+      const copy: Product = {
+        ...original,
+        id: uuidv4(),
+        dateAdded: formatDate(new Date()),
+        ...(isSold(original) && {
+          status: "Unlisted",
+          platform: null,
+          salePrice: null,
+          saleDate: null,
+          fees: null,
+          shippingCost: null,
+        }),
+      };
+      return [
+        ...current.slice(0, index + 1),
+        copy,
+        ...current.slice(index + 1),
+      ];
     });
 
   const updateProduct = (product: Product) =>
@@ -88,6 +119,7 @@ export function useInventory() {
     loading,
     isOverLimit,
     addProduct,
+    duplicateProduct,
     updateProduct,
     setStatus,
     deleteProducts,

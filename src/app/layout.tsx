@@ -14,13 +14,6 @@ export const metadata: Metadata = {
       "Advanced tools, inventory tracking, and more for resellers. Explore our features and enhance your reselling experience.",
     url: "https://www.flipassist.app",
     siteName: "flipassist",
-    images: [
-      {
-        url: "https://www.flipassist.app/api/og",
-        width: 1200,
-        height: 630,
-      },
-    ],
     locale: "en_US",
     type: "website",
   },
@@ -29,7 +22,6 @@ export const metadata: Metadata = {
     title: "flipassist - Elevate Your Reselling Game",
     description:
       "Advanced tools, inventory tracking, and more for resellers. Explore our features and enhance your reselling experience.",
-    images: ["https://www.flipassist.app/api/og"],
   },
   alternates: {
     canonical: "https://www.flipassist.app",
