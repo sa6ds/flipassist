@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DOWNGRADE_GRACE_DAYS, FREE_ITEM_LIMIT } from "@/app/constants";
 
 interface DowngradeWarningModalProps {
   totalItems: number;
@@ -20,15 +21,19 @@ export default function DowngradeWarningModal({
             <p>
               Your account has been downgraded to the free plan, but you
               currently have {totalItems} items in your inventory. The free plan
-              limit is 15 items.
+              limit is {FREE_ITEM_LIMIT} items.
             </p>
             <p className="font-medium text-red-500">
-              Important: In 3 days, your inventory will automatically be reduced
-              to the 15 oldest items unless you take action.
+              Important: In {DOWNGRADE_GRACE_DAYS} days, your inventory will
+              automatically be reduced to the {FREE_ITEM_LIMIT} oldest items
+              unless you take action.
             </p>
             <p>To keep all your items, you have two options:</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>Manually reduce your inventory to 15 items or fewer</li>
+              <li>
+                Manually reduce your inventory to {FREE_ITEM_LIMIT} items or
+                fewer
+              </li>
               <li>Resubscribe to the Pro plan</li>
             </ul>
           </div>

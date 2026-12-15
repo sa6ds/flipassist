@@ -1,4 +1,3 @@
-import SettingsLayoutClient from "./layout.client";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -6,10 +5,6 @@ export const metadata: Metadata = {
   description: "Manage your account settings and preferences.",
 };
 
-export default function SettingsLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return <SettingsLayoutClient>{children}</SettingsLayoutClient>;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return children;
 }

@@ -1,16 +1,13 @@
 "use client";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
-import { useEffect, useState } from "react";
-import { auth, db } from "@/app/Firebase";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { onAuthStateChanged, User } from "firebase/auth";
+import { useState } from "react";
+import { User } from "firebase/auth";
 import CheckIcon from "@/app/assets/icons/upgrade/CheckIcon";
 import XIcon from "@/app/assets/icons/upgrade/XIcon";
 import { getStripe } from "@/app/utils/stripe";
-import { useRouter } from "next/navigation";
-import { signInWithPopup } from "firebase/auth";
-import { provider } from "@/app/Firebase";
+import { useUserData } from "@/app/hooks/useUserData";
+import { signInWithGoogle } from "@/lib/auth";
 import toast from "react-hot-toast";
 import { sendGAEvent } from "@next/third-parties/google";
 
@@ -102,29 +99,10 @@ const PricingToggle = ({
 };
 
 export default function UpgradePage() {
-  const [isPro, setIsPro] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [user, setUser] = useState<User | null>(null);
+  const { user, isPro, loading: userLoading } = useUserData();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const isLoading = userLoading || isCheckingOut;
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("monthly");
-  const router = useRouter();
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        try {
-          const userDoc = await getDoc(doc(db, "users", currentUser.uid));
-          const userData = userDoc.data();
-          setIsPro(userData?.isPro || false);
-        } catch (error) {
-          console.error("Error fetching subscription status:", error);
-        }
-      }
-      setIsLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
 
   const getTierPrice = (tierName: string) => {
     if (tierName === "Free") return "$0";
@@ -161,13 +139,9 @@ export default function UpgradePage() {
     );
   };
 
-  const handleUpgrade = async () => {
-    if (!user) {
-      return;
-    }
-
+  const handleUpgrade = async (user: User) => {
     try {
-      setIsLoading(true);
+      setIsCheckingOut(true);
 
       sendGAEvent({
         event: "upgrade_attempt",
@@ -244,38 +218,20 @@ export default function UpgradePage() {
         label: error instanceof Error ? error.message : "Unknown error",
       });
     } finally {
-      setIsLoading(false);
+      setIsCheckingOut(false);
     }
   };
 
-  const handleUpgradeClick = () => {
-    if (!user) {
-      signInWithPopup(auth, provider)
-        .then(async (result) => {
-          const user = result.user;
-          const userDoc = await getDoc(doc(db, "users", user.uid));
+  const handleUpgradeClick = async () => {
+    if (user) return handleUpgrade(user);
 
-          if (!userDoc.exists()) {
-            await setDoc(doc(db, "users", user.uid), {
-              displayName: user.displayName,
-              email: user.email,
-              photoURL: user.photoURL,
-              createdAt: new Date().toISOString(),
-              isPro: false,
-              products: [],
-              totalItems: 0,
-              lastLogin: new Date().toISOString(),
-            });
-          }
-          handleUpgrade();
-        })
-        .catch((error) => {
-          console.error("Error signing in:", error);
-          toast.error("Failed to sign in");
-        });
-      return;
+    try {
+      const { user: signedInUser } = await signInWithGoogle();
+      await handleUpgrade(signedInUser);
+    } catch (error) {
+      console.error("Error signing in:", error);
+      toast.error("Failed to sign in");
     }
-    handleUpgrade();
   };
 
   const getButtonText = (tierName: string) => {

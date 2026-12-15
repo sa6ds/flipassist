@@ -1,37 +1,27 @@
 "use client";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { SidebarData } from "./SidebarData";
 import { useRouter, usePathname } from "next/navigation";
 import Image from "next/image";
-import { Tooltip } from "@mui/material";
-import { onAuthStateChanged, signOut, User } from "firebase/auth";
-import { auth } from "../Firebase";
-import ArrowIcon from "../assets/icons/sidebar/ArrowIcon";
+import { useUser } from "@/app/hooks/useUser";
+import { signOutUser } from "@/lib/auth";
+import ArrowIcon from "@/app/assets/icons/sidebar/ArrowIcon";
 
 function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
 
   const [isOpen, setIsOpen] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  const user = useUser();
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-    });
-    return () => unsubscribe();
-  }, [user]);
-
-  const handleLogout = () => {
-    signOut(auth)
-      .then(() => {
-        router.push("/");
-        localStorage.removeItem("user");
-      })
-      .catch((error) => {
-        console.error(error);
-      });
+  const handleLogout = async () => {
+    try {
+      await signOutUser();
+      router.push("/");
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -78,31 +68,29 @@ function Sidebar() {
           </div>
 
           <ul className="mt-10">
-            {SidebarData.map((val, key) => {
-              return (
-                <div
-                  key={key}
-                  className={`w-48 my-3 hover:text-purple-500 font-semibold hover:shadow-md shadow-purple-100 hover:shadow-purple-100 hover:bg-white mx-auto py-2 cursor-pointer rounded-lg ${
-                    pathname == val.path
+            {SidebarData.map((item) => (
+              <li key={item.path}>
+                <Link
+                  href={item.path}
+                  onClick={() => setIsOpen(false)}
+                  className={`block w-48 my-3 hover:text-purple-500 font-semibold hover:shadow-md shadow-purple-100 hover:shadow-purple-100 hover:bg-white mx-auto py-2 rounded-lg ${
+                    pathname === item.path
                       ? "bg-purple-50 shadow-lg shadow-purple-100 text-purple-600"
                       : ""
                   }`}
-                  onClick={() => {
-                    router.push(val.path);
-                  }}
                 >
                   <div className="flex items-center gap-4 ml-4 h-full">
-                    <i className="mb-0.5">{val.icon}</i>
-                    <p>{val.title}</p>
-                    {val.new && (
+                    <span className="mb-0.5">{item.icon}</span>
+                    <p>{item.title}</p>
+                    {item.new && (
                       <p className="px-[8px] py-[4px] rounded-3xl border-1 text-[10px] bg-purple-100 text-purple-500 font-light">
                         New!
                       </p>
                     )}
                   </div>
-                </div>
-              );
-            })}
+                </Link>
+              </li>
+            ))}
           </ul>
 
           {/* SIDE BAR FOOTER */}
@@ -111,7 +99,7 @@ function Sidebar() {
               <div className="absolute bottom-0 flex h-16 w-full items-center text-sm">
                 <div className="ml-6 justify-center">
                   <Image
-                    src={user?.photoURL ?? ""}
+                    src={user.photoURL ?? ""}
                     className="w-8 rounded-full"
                     width={40}
                     height={40}
@@ -121,34 +109,34 @@ function Sidebar() {
                 <div className="ml-5">
                   <div className="max-w-[160px] truncate">
                     <h2 className="text-[#757575]">Signed in as</h2>
-                    <h1 className="font-bold">{user?.displayName}</h1>
+                    <h1 className="font-bold">{user.displayName}</h1>
                   </div>
                 </div>
 
-                <Tooltip title="Sign Out">
-                  <button
-                    className="my-auto ml-auto mr-8"
-                    onClick={handleLogout}
+                <button
+                  className="my-auto ml-auto mr-8"
+                  onClick={handleLogout}
+                  title="Sign Out"
+                  aria-label="Sign Out"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    fill="currentColor"
+                    className="bi bi-box-arrow-in-right"
+                    viewBox="0 0 16 16"
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="20"
-                      height="20"
-                      fill="currentColor"
-                      className="bi bi-box-arrow-in-right"
-                      viewBox="0 0 16 16"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M6 3.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 0-1 0v2A1.5 1.5 0 0 0 6.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-8A1.5 1.5 0 0 0 5 3.5v2a.5.5 0 0 0 1 0v-2z"
-                      />
-                      <path
-                        fillRule="evenodd"
-                        d="M11.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H1.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3z"
-                      />
-                    </svg>
-                  </button>
-                </Tooltip>
+                    <path
+                      fillRule="evenodd"
+                      d="M6 3.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 0-1 0v2A1.5 1.5 0 0 0 6.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-8A1.5 1.5 0 0 0 5 3.5v2a.5.5 0 0 0 1 0v-2z"
+                    />
+                    <path
+                      fillRule="evenodd"
+                      d="M11.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H1.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3z"
+                    />
+                  </svg>
+                </button>
               </div>
             </div>
           ) : (

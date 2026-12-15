@@ -1,72 +1,30 @@
 "use client";
-import {
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut,
-  User,
-} from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
-import { auth, provider } from "../Firebase";
-import { getDoc, doc, setDoc, updateDoc } from "firebase/firestore";
-import { db } from "../Firebase";
+import React from "react";
+import { useUser } from "@/app/hooks/useUser";
+import { signInWithGoogle, signOutUser } from "@/lib/auth";
 
 function Navbar() {
   const router = useRouter();
+  const user = useUser();
 
-  // Initialize user state with the current user from Firebase auth
-  const [user, setUser] = useState<User | null>(auth.currentUser);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  const signInWithGoogle = async () => {
+  const handleLogin = async () => {
     try {
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-
-      // Check if user already exists
-      const userDoc = await getDoc(doc(db, "users", user.uid));
-
-      if (!userDoc.exists()) {
-        // Initialize new user data
-        const userData = {
-          displayName: user.displayName,
-          email: user.email,
-          photoURL: user.photoURL,
-          createdAt: new Date().toISOString(),
-          isPro: false,
-          products: [], // Initialize empty products array
-          lastLogin: new Date().toISOString(),
-        };
-        await setDoc(doc(db, "users", user.uid), userData);
-      } else {
-        // Update last login for existing users
-        await updateDoc(doc(db, "users", user.uid), {
-          lastLogin: new Date().toISOString(),
-        });
-      }
-
+      await signInWithGoogle();
       router.push("/dashboard");
     } catch (error) {
       console.error(error);
     }
   };
 
-  const handleLogout = () => {
-    signOut(auth)
-      .then(() => {
-        localStorage.removeItem("user");
-        router.push("/");
-      })
-      .catch((error) => {
-        console.error(error);
-      });
+  const handleLogout = async () => {
+    try {
+      await signOutUser();
+      router.push("/");
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -112,7 +70,7 @@ function Navbar() {
             </div>
           ) : (
             <button
-              onClick={signInWithGoogle}
+              onClick={handleLogin}
               className="text-slate-900 font-medium hover:text-purple-500 hover:bg-purple-50 px-3 py-2 hover:rounded-xl"
             >
               Login

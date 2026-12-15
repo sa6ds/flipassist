@@ -1,3 +1,4 @@
+export type ProductStatus = "Unlisted" | "Listed" | "Sold";
 export type ProductCategory = "Sneaker" | "Clothing" | "Collectible" | null;
 
 export interface Product {
@@ -5,7 +6,7 @@ export interface Product {
   name: string;
   size?: string;
   sku?: string;
-  status?: "Unlisted" | "Listed" | "Sold";
+  status?: ProductStatus;
   platform?: string | null;
   category?: ProductCategory;
   purchasePrice: number;
@@ -14,6 +15,22 @@ export interface Product {
   saleDate?: string | null;
   dateAdded: string;
   notes?: string | null;
+}
+
+/** Shape of a document in the `users` collection. */
+export interface UserDoc {
+  displayName?: string | null;
+  email?: string | null;
+  photoURL?: string | null;
+  createdAt?: string;
+  lastLogin?: string;
+  products?: Product[];
+  // Written only by the server (see firestore.rules).
+  isPro?: boolean;
+  subscriptionId?: string | null;
+  subscriptionStatus?: string;
+  stripeCustomerId?: string | null;
+  downgradeDate?: string;
 }
 
 export interface Monitor {

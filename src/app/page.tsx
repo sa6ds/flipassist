@@ -3,16 +3,10 @@ import Link from "next/link";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import { useRouter } from "next/navigation";
-import {
-  User,
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut,
-} from "firebase/auth";
-import { auth, db, provider } from "./Firebase";
-import { useEffect, useState } from "react";
-import { setDoc, doc, getDoc, updateDoc } from "firebase/firestore";
+import { useState } from "react";
 import { sendGAEvent } from "@next/third-parties/google";
+import { useUserData } from "./hooks/useUserData";
+import { signInWithGoogle as googleSignIn } from "@/lib/auth";
 
 const features = [
   {
@@ -119,21 +113,8 @@ const CheckIcon = ({ className }: { className?: string }) => (
 export default function Home() {
   const router = useRouter();
 
-  const [user, setUser] = useState<User | null>(null);
+  const { user, isPro: userIsPro } = useUserData();
   const [isYearly, setIsYearly] = useState(false);
-  const [userIsPro, setUserIsPro] = useState<boolean>(false);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setUser(user);
-      if (user) {
-        // Fetch user's pro status
-        const userDoc = await getDoc(doc(db, "users", user.uid));
-        setUserIsPro(userDoc.data()?.isPro || false);
-      }
-    });
-    return () => unsubscribe();
-  }, []);
 
   const signInWithGoogle = async () => {
     try {
@@ -145,24 +126,9 @@ export default function Home() {
         label: "google_auth",
       });
 
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
+      const { isNewUser } = await googleSignIn();
 
-      const userDoc = await getDoc(doc(db, "users", user.uid));
-
-      if (!userDoc.exists()) {
-        const userData = {
-          displayName: user.displayName,
-          email: user.email,
-          photoURL: user.photoURL,
-          createdAt: new Date().toISOString(),
-          isPro: false,
-          products: [],
-          totalItems: 0,
-          lastLogin: new Date().toISOString(),
-        };
-        await setDoc(doc(db, "users", user.uid), userData);
-
+      if (isNewUser) {
         // Send GA event for successful sign-up
         sendGAEvent({
           event: "user_sign_up_complete",
@@ -171,10 +137,6 @@ export default function Home() {
           label: "new_user",
         });
       } else {
-        await updateDoc(doc(db, "users", user.uid), {
-          lastLogin: new Date().toISOString(),
-        });
-
         // Send GA event for returning user login
         sendGAEvent({
           event: "user_login",
@@ -401,8 +363,8 @@ export default function Home() {
                   {!user
                     ? "Get Started"
                     : userIsPro
-                    ? "Manage Membership"
-                    : "Current Plan"}
+                      ? "Manage Membership"
+                      : "Current Plan"}
                 </button>
               </div>
 
@@ -468,8 +430,8 @@ export default function Home() {
                   {!user
                     ? "Get Started"
                     : userIsPro
-                    ? "Current Plan"
-                    : "Upgrade Now"}
+                      ? "Current Plan"
+                      : "Upgrade Now"}
                 </button>
               </div>
             </div>

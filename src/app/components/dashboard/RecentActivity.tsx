@@ -5,6 +5,13 @@ import clothingIcon from "@/app/assets/icons/recentActivity/clothing.svg";
 import packageIcon from "@/app/assets/icons/recentActivity/product.svg";
 import collectibleIcon from "@/app/assets/icons/recentActivity/collectable.svg";
 
+const CATEGORY_ICONS = {
+  Sneaker: { src: sneakerIcon, alt: "Shoe Icon" },
+  Clothing: { src: clothingIcon, alt: "Shirt Icon" },
+  Collectible: { src: collectibleIcon, alt: "Collectible Icon" },
+};
+const DEFAULT_ICON = { src: packageIcon, alt: "Package Icon" };
+
 interface RecentActivityProps {
   products: Product[];
 }
@@ -15,39 +22,24 @@ export const RecentActivity = ({ products }: RecentActivityProps) => (
       Recent Activity
     </h2>
     <div className="mx-8 text-xl">
-      {products.slice(0, 7).map((product, index) => (
-        <div key={index} className="my-8">
-          <div className="mt-1 flex">
-            {product.category === "Sneaker" ? (
+      {products.slice(0, 7).map((product) => {
+        const icon =
+          (product.category && CATEGORY_ICONS[product.category]) ||
+          DEFAULT_ICON;
+        return (
+          <div key={product.id} className="my-8">
+            <div className="mt-1 flex">
               <Image
-                src={sneakerIcon}
-                alt="Shoe Icon"
+                src={icon.src}
+                alt={icon.alt}
                 className="not-highlightable w-6"
               />
-            ) : product.category === "Clothing" ? (
-              <Image
-                src={clothingIcon}
-                alt="Shirt Icon"
-                className="not-highlightable w-6"
-              />
-            ) : product.category === "Collectible" ? (
-              <Image
-                src={collectibleIcon}
-                alt="Collectible Icon"
-                className="not-highlightable w-6"
-              />
-            ) : (
-              <Image
-                src={packageIcon}
-                alt="Package Icon"
-                className="not-highlightable w-6"
-              />
-            )}
-            <p className="ml-4 max-w-[50%] truncate">{product.name}</p>
-            <p className="ml-auto">{product.dateAdded}</p>
+              <p className="ml-4 max-w-[50%] truncate">{product.name}</p>
+              <p className="ml-auto">{product.dateAdded}</p>
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   </div>
 );

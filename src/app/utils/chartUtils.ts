@@ -1,77 +1,44 @@
-interface Product {
-  id: string;
-  name: string;
-  size?: string;
-  sku?: string;
-  status?: "Unlisted" | "Listed" | "Sold";
-  platform?: string | null;
-  category?: "Sneaker" | "Clothing" | "Collectible" | null;
-  purchasePrice: number;
-  salePrice?: number | null;
-  purchaseDate: string;
-  saleDate?: string | null;
-  dateAdded: string;
-  notes?: string | null;
-}
+import type { ChartData } from "chart.js";
+import type { Product } from "@/app/types";
+import { parseDate } from "./dateUtils";
 
-export const generateChartData = (products: Product[]) => {
-  const salesMap = new Map<string, number>();
-  const profitMap = new Map<string, number>();
+/** Cumulative sales and profit per month, for the dashboard line chart. */
+export function generateChartData(products: Product[]): ChartData<"line"> {
+  const months = new Map<
+    string,
+    { date: Date; sales: number; profit: number }
+  >();
 
-  products.forEach((product) => {
-    const { saleDate, salePrice, purchasePrice } = product;
-    if (saleDate && salePrice) {
-      const date = new Date(saleDate);
-      const formattedDate = date.toLocaleDateString("en-US", {
-        month: "short",
-        year: "numeric",
-      });
+  for (const { saleDate, salePrice, purchasePrice } of products) {
+    const date = parseDate(saleDate);
+    if (!date || salePrice == null) continue;
 
-      const accumulatedSales = salesMap.get(formattedDate) || 0;
-      const profit = salePrice - purchasePrice;
-      salesMap.set(formattedDate, accumulatedSales + salePrice);
-      profitMap.set(
-        formattedDate,
-        (profitMap.get(formattedDate) || 0) + profit
-      );
-    }
-  });
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    const month = months.get(key) ?? { date, sales: 0, profit: 0 };
+    month.sales += salePrice;
+    month.profit += salePrice - purchasePrice;
+    months.set(key, month);
+  }
 
-  const sortedSales = Array.from(salesMap).sort(
-    (a, b) => new Date(a[0]).getTime() - new Date(b[0]).getTime()
-  );
-  const sortedProfit = Array.from(profitMap).sort(
-    (a, b) => new Date(a[0]).getTime() - new Date(b[0]).getTime()
+  const sorted = Array.from(months.entries()).sort(([a], [b]) =>
+    a.localeCompare(b),
   );
 
-  const chartLabels: string[] = [];
+  let totalSales = 0;
+  let totalProfit = 0;
   const salesData: number[] = [];
   const profitData: number[] = [];
-
-  let accumulatedSales = 0;
-  let accumulatedProfit = 0;
-
-  sortedSales.forEach((entry) => {
-    const [date, value] = entry;
-    chartLabels.push(date);
-    accumulatedSales += value;
-    salesData.push(accumulatedSales);
-  });
-
-  sortedProfit.forEach(([_, value]) => {
-    accumulatedProfit += value;
-    profitData.push(accumulatedProfit);
-  });
+  for (const [, { sales, profit }] of sorted) {
+    salesData.push((totalSales += sales));
+    profitData.push((totalProfit += profit));
+  }
 
   return {
-    labels: chartLabels,
+    labels: sorted.map(([, { date }]) =>
+      date.toLocaleDateString("en-US", { month: "short", year: "numeric" }),
+    ),
     datasets: [
-      {
-        label: "Sales",
-        data: salesData,
-        borderColor: "#9333ea",
-        tension: 0.3,
-      },
+      { label: "Sales", data: salesData, borderColor: "#9333ea", tension: 0.3 },
       {
         label: "Profits",
         data: profitData,
@@ -80,4 +47,4 @@ export const generateChartData = (products: Product[]) => {
       },
     ],
   };
-};
+}

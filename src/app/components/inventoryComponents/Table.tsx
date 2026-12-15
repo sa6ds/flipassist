@@ -1,28 +1,17 @@
-import React, { useState } from "react";
-import trashIcon from "../../assets/icons/inventory/trash.svg";
-import editIcon from "../../assets/icons/inventory/edit.svg";
+import React from "react";
 import Image from "next/image";
+import trashIcon from "@/app/assets/icons/inventory/trash.svg";
+import editIcon from "@/app/assets/icons/inventory/edit.svg";
+import type { Product } from "@/app/types";
+import { formatCurrency } from "@/app/utils/format";
 
-interface Product {
-  id: string;
-  name: string;
-  size?: string;
-  sku?: string;
-  status?: "Unlisted" | "Listed" | "Sold";
-  platform?: string | null;
-  category?: "Sneaker" | "Clothing" | "Collectible" | null;
-  purchasePrice: number;
-  salePrice?: number | null;
-  purchaseDate: string;
-  saleDate?: string | null;
-  dateAdded: string;
-  notes?: string | null;
-}
+export const stockXSearchUrl = (name: string) =>
+  `https://stockx.com/search?s=${encodeURIComponent(name)}`;
 
 interface TableProps {
   filteredProducts: Product[];
   handleStartEditing: (product: Product) => void;
-  deleteProduct: (productId: string) => Promise<void>;
+  deleteProduct: (productId: string) => void;
   handleSelectProduct: (productId: string) => void;
   selectedProducts: string[];
   isEditMode: boolean;
@@ -130,7 +119,8 @@ const Table: React.FC<TableProps> = ({
                 ) : (
                   <a
                     target="_blank"
-                    href={`https://stockx.com/search?s=${product.name}`}
+                    rel="noopener noreferrer"
+                    href={stockXSearchUrl(product.name)}
                   >
                     {product.name}
                   </a>
@@ -142,20 +132,14 @@ const Table: React.FC<TableProps> = ({
                 <p>{product.status}</p>
               </td>
               <td className="p-3 text-sm">
-                {product.purchasePrice.toLocaleString("en-US", {
-                  style: "currency",
-                  currency: "USD",
-                  minimumFractionDigits: 2,
-                })}
+                {formatCurrency(product.purchasePrice)}
               </td>
               <td className="p-3 text-sm">
-                {product.salePrice?.toLocaleString("en-US", {
-                  style: "currency",
-                  currency: "USD",
-                  minimumFractionDigits: 2,
-                }) || ""}
+                {product.salePrice != null
+                  ? formatCurrency(product.salePrice)
+                  : ""}
               </td>
-              {product.salePrice !== null && product.salePrice !== undefined ? (
+              {product.salePrice != null ? (
                 <td
                   className={`p-3 text-sm ${
                     product.salePrice - product.purchasePrice < 0
@@ -163,14 +147,7 @@ const Table: React.FC<TableProps> = ({
                       : "text-green-500"
                   }`}
                 >
-                  {(product.salePrice - product.purchasePrice).toLocaleString(
-                    "en-US",
-                    {
-                      style: "currency",
-                      currency: "USD",
-                      minimumFractionDigits: 2,
-                    }
-                  )}
+                  {formatCurrency(product.salePrice - product.purchasePrice)}
                 </td>
               ) : (
                 <td></td>
@@ -184,14 +161,20 @@ const Table: React.FC<TableProps> = ({
                 {product.notes || ""}
               </td>
               <td className="flex justify-center items-center gap-3 p-2.5 ">
-                <button onClick={() => handleStartEditing(product)}>
+                <button
+                  onClick={() => handleStartEditing(product)}
+                  aria-label={`Edit ${product.name}`}
+                >
                   <Image
                     src={editIcon as string}
                     alt="Edit Icon"
                     className="not-highlightable w-4 text-red-700"
                   />
                 </button>
-                <button onClick={() => deleteProduct(product.id)}>
+                <button
+                  onClick={() => deleteProduct(product.id)}
+                  aria-label={`Delete ${product.name}`}
+                >
                   <Image
                     src={trashIcon as string}
                     alt="Trash Icon"
