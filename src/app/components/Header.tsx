@@ -11,14 +11,14 @@ export default function Header({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mx-8 border-b border-gray-200 pb-5 pt-10">
+    <div className="mx-5 pb-6 pt-8 sm:mx-8 md:pt-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-gradient text-[28px] font-bold leading-tight tracking-[-0.03em]">
             {pageTitle}
           </h1>
           {description && (
-            <p className="mt-1 text-sm text-gray-500 text-wrap">
+            <p className="mt-1.5 text-sm text-fg-muted text-wrap">
               {description}
             </p>
           )}

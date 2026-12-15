@@ -42,7 +42,7 @@ export default function LinkShortener({ expanded, onToggle }: ToolProps) {
       title="Link Shortener"
       description="Shorten long URLs"
       icon={
-        <div className="text-purple-500">
+        <div className="text-purple-400">
           <LinkIcon />
         </div>
       }
@@ -67,7 +67,7 @@ export default function LinkShortener({ expanded, onToggle }: ToolProps) {
           Shorten URL
         </button>
         {shortUrl && (
-          <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <div className="mt-4 rounded-lg border border-line/[0.08] bg-white/[0.03] p-4">
             <div className="flex justify-between items-center">
               <p className="text-sm font-medium break-all">{shortUrl}</p>
               <button

@@ -110,10 +110,10 @@ export default function Settings() {
         pageTitle="Settings"
         description="Manage your profile and subscription."
       />
-      <div className="mx-8 my-8">
+      <div className="mx-5 sm:mx-8 my-8">
         {user && userData ? (
           <div className="card max-w-3xl p-6">
-            <h2 className="mb-6 font-semibold text-slate-900">Profile</h2>
+            <h2 className="mb-6 font-semibold text-fg">Profile</h2>
 
             {/* Content Section */}
             <div className="space-y-6">
@@ -129,8 +129,8 @@ export default function Settings() {
                     priority
                   />
                   {!user.photoURL && (
-                    <div className="absolute inset-0 bg-gray-200 rounded-full flex items-center justify-center">
-                      <span className="text-4xl font-semibold text-gray-600">
+                    <div className="absolute inset-0 bg-white/10 rounded-full flex items-center justify-center">
+                      <span className="text-4xl font-semibold text-fg-muted">
                         {user.displayName
                           ?.split(" ")
                           .map((n) => n[0])
@@ -148,21 +148,19 @@ export default function Settings() {
                       <span className={`${userBadge.badgeClass} text-[10px]`}>
                         {userBadge.name}
                       </span>
-                      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1 bg-gray-900 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-10">
+                      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1 border border-line/10 bg-surface-2 text-fg text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-10">
                         {userBadge.description}
                       </div>
                     </div>
                   </div>
-                  <p className="text-sm text-gray-500 mt-1">{user.email}</p>
+                  <p className="text-sm text-fg-muted mt-1">{user.email}</p>
                 </div>
               </div>
 
               {/* Name Input */}
               <div className="space-y-2">
                 <div className="flex items-center">
-                  <label className="text-sm font-medium text-gray-700">
-                    Name
-                  </label>
+                  <label className="text-sm font-medium text-fg">Name</label>
                   {!isEditingName && (
                     <button
                       onClick={() => setIsEditingName(true)}
@@ -203,12 +201,12 @@ export default function Settings() {
                     </button>
                   </div>
                 ) : (
-                  <p className="px-3 py-2 text-gray-700">{user.displayName}</p>
+                  <p className="px-3 py-2 text-fg">{user.displayName}</p>
                 )}
               </div>
 
               {/* Account Creation Date */}
-              <div className="flex items-center space-x-2 text-sm text-gray-500">
+              <div className="flex items-center space-x-2 text-sm text-fg-muted">
                 <svg
                   className="w-4 h-4"
                   fill="none"
@@ -233,21 +231,19 @@ export default function Settings() {
 
               {/* Subscription Section */}
               <div className="border-t pt-6 mt-6">
-                <h3 className="mb-4 font-semibold text-slate-900">
-                  Subscription
-                </h3>
-                <div className="space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-5">
+                <h3 className="mb-4 font-semibold text-fg">Subscription</h3>
+                <div className="space-y-4 rounded-xl border border-line/[0.08] bg-white/[0.03] p-5">
                   {isPro ? (
                     <>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-3">
                           <ProBadge size="lg" />
-                          <span className="text-gray-600 text-wrap">
+                          <span className="text-fg-muted text-wrap">
                             You&apos;re currently on the Pro plan
                           </span>
                         </div>
                       </div>
-                      <p className="text-sm text-gray-500 text-wrap">
+                      <p className="text-sm text-fg-muted text-wrap">
                         Enjoy unlimited inventory items and all premium
                         features.
                       </p>
@@ -261,18 +257,18 @@ export default function Settings() {
                   ) : (
                     <>
                       <div className="flex items-center justify-between flex-wrap gap-2">
-                        <span className="text-gray-600">Free Plan</span>
+                        <span className="text-fg-muted">Free Plan</span>
                         <span
                           className={`text-sm ${
                             atItemLimit
-                              ? "text-red-500 font-medium"
-                              : "text-gray-500"
+                              ? "text-red-400 font-medium"
+                              : "text-fg-muted"
                           }`}
                         >
                           {itemCount}/{FREE_ITEM_LIMIT} items used
                         </span>
                       </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div className="w-full bg-white/10 rounded-full h-2">
                         <div
                           className={`h-2 rounded-full transition-all duration-300 ${
                             atItemLimit ? "bg-red-500" : "bg-purple-500"
@@ -286,12 +282,12 @@ export default function Settings() {
                         />
                       </div>
                       {atItemLimit && (
-                        <p className="text-sm text-wrap text-red-500 font-medium break-words">
+                        <p className="text-sm text-wrap text-red-400 font-medium break-words">
                           You&apos;ve reached the free plan limit. Upgrade to
                           Pro for unlimited items!
                         </p>
                       )}
-                      <p className="text-sm text-wrap text-gray-500 break-words">
+                      <p className="text-sm text-wrap text-fg-muted break-words">
                         Upgrade to Pro for unlimited inventory items and premium
                         features.
                       </p>
@@ -304,13 +300,13 @@ export default function Settings() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap justify-start gap-2 border-t border-gray-100 pt-6">
+              <div className="flex flex-wrap justify-start gap-2 border-t border-line/[0.06] pt-6">
                 <button onClick={handleLogout} className="btn-secondary">
                   Logout
                 </button>
                 <button
                   onClick={openModal}
-                  className="btn-ghost text-red-600 hover:bg-red-50 hover:text-red-700"
+                  className="btn-ghost text-red-400 hover:bg-red-500/10 hover:text-red-300"
                 >
                   Delete Account
                 </button>
@@ -323,10 +319,8 @@ export default function Settings() {
       {isModalOpen && (
         <Modal onClose={closeModal}>
           <div className="p-6 pr-12">
-            <h2 className="text-lg font-bold text-slate-900">
-              Delete your account?
-            </h2>
-            <p className="mt-2 text-sm text-gray-600 text-wrap">
+            <h2 className="text-lg font-bold text-fg">Delete your account?</h2>
+            <p className="mt-2 text-sm text-fg-muted text-wrap">
               This permanently deletes your account and inventory. Type{" "}
               <strong>delete</strong> to confirm.
             </p>
@@ -339,7 +333,7 @@ export default function Settings() {
               autoFocus
             />
           </div>
-          <div className="flex justify-end gap-2 rounded-b-xl border-t border-gray-100 bg-gray-50 px-6 py-4">
+          <div className="flex justify-end gap-2 rounded-b-xl border-t border-line/[0.06] bg-white/[0.03] px-6 py-4">
             <button onClick={closeModal} className="btn-secondary">
               Cancel
             </button>

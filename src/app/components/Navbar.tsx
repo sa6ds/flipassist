@@ -1,13 +1,28 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React from "react";
+import { useEffect, useState } from "react";
+import Logo from "./Logo";
 import { useUser } from "@/app/hooks/useUser";
 import { signInWithGoogle, signOutUser } from "@/lib/auth";
+
+const LINKS = [
+  { href: "/#features", label: "Features" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/contact", label: "Contact" },
+];
 
 function Navbar() {
   const router = useRouter();
   const user = useUser();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const handleLogin = async () => {
     try {
@@ -28,57 +43,49 @@ function Navbar() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-6 sm:py-12">
-      <header className="flex w-full">
-        <div className="flex flex-row items-center">
-          <Link href="/" className="flex flex-row items-center">
-            <div className="bg-purple-500 p-3 rounded-2xl">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="15"
-                height="15"
-                fill="white"
-                className="bi bi-box-fill"
-                viewBox="0 0 16 16"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M15.528 2.973a.75.75 0 0 1 .472.696v8.662a.75.75 0 0 1-.472.696l-7.25 2.9a.75.75 0 0 1-.557 0l-7.25-2.9A.75.75 0 0 1 0 12.331V3.669a.75.75 0 0 1 .471-.696L7.443.184l.004-.001.274-.11a.75.75 0 0 1 .558 0l.274.11.004.001 6.971 2.789Zm-1.374.527L8 5.962 1.846 3.5 1 3.839v.4l6.5 2.6v7.922l.5.2.5-.2V6.84l6.5-2.6v-.4l-.846-.339Z"
-                />
-              </svg>
-            </div>
-            <h1 className="text-slate-900 px-4 font-bold tracking-tighter text-2xl my-auto">
-              flipassist
-            </h1>
-          </Link>
+    <header
+      className={`sticky top-0 z-50 border-b transition-colors duration-200 ${
+        scrolled
+          ? "border-line/[0.08] bg-bg/70 backdrop-blur-xl"
+          : "border-transparent"
+      }`}
+    >
+      <nav className="mx-auto flex h-16 max-w-6xl items-center px-5">
+        <Logo />
+        <div className="ml-10 hidden items-center gap-1 md:flex">
+          {LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="rounded-md px-3 py-1.5 text-[13px] text-fg-muted transition-colors hover:text-fg"
+            >
+              {link.label}
+            </Link>
+          ))}
         </div>
-        <div className="my-auto ml-auto">
+        <div className="ml-auto flex items-center gap-2">
           {user ? (
-            <div>
-              <Link
-                href="dashboard"
-                className="font-medium text-purple-500 hover:bg-purple-50 px-3 py-2 hover:rounded-xl"
-              >
-                Dashboard
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="text-slate-900 font-medium hover:text-purple-500 hover:bg-purple-50 px-3 py-2 hover:rounded-xl"
-              >
+            <>
+              <button onClick={handleLogout} className="btn-ghost">
                 Log out
               </button>
-            </div>
+              <Link href="/dashboard" className="btn-primary">
+                Open app
+              </Link>
+            </>
           ) : (
-            <button
-              onClick={handleLogin}
-              className="text-slate-900 font-medium hover:text-purple-500 hover:bg-purple-50 px-3 py-2 hover:rounded-xl"
-            >
-              Login
-            </button>
+            <>
+              <button onClick={handleLogin} className="btn-ghost">
+                Log in
+              </button>
+              <button onClick={handleLogin} className="btn-primary">
+                Get started
+              </button>
+            </>
           )}
         </div>
-      </header>
-    </div>
+      </nav>
+    </header>
   );
 }
 

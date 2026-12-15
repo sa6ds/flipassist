@@ -41,7 +41,7 @@ export default function ProxyDelayCalculator({
       title="Proxy Delay Calculator"
       description="Calculate optimal delay between bot requests"
       icon={
-        <div className="text-purple-500">
+        <div className="text-purple-400">
           <ClockIcon />
         </div>
       }
@@ -92,9 +92,9 @@ export default function ProxyDelayCalculator({
           Calculate Delay
         </button>
         {proxyDelay !== null && (
-          <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <div className="mt-4 rounded-lg border border-line/[0.08] bg-white/[0.03] p-4">
             <h4 className="font-semibold">Calculated Delay:</h4>
-            <p className="text-2xl font-bold text-purple-600">
+            <p className="text-2xl font-bold text-purple-300">
               {proxyDelay.toFixed(2)} ms
             </p>
           </div>

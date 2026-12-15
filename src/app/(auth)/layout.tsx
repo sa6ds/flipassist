@@ -10,11 +10,16 @@ export default function AuthLayout({
 }) {
   return (
     <AuthGuard>
-      <div className="min-h-screen">
+      <div className="relative min-h-screen">
+        <div className="pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-glow opacity-60 md:left-[240px]" />
         <Sidebar />
-        <div className="ml-0 truncate md:ml-[250px]">{children}</div>
-        <div className="sticky top-full md:ml-[250px]">
-          <Footer />
+        <div className="relative flex min-h-screen flex-col md:ml-[240px]">
+          <main className="mx-auto w-full max-w-[1400px] flex-1 animate-fade-in">
+            {children}
+          </main>
+          <div className="border-t border-line/[0.06]">
+            <Footer />
+          </div>
         </div>
       </div>
     </AuthGuard>

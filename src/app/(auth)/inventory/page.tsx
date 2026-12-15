@@ -28,7 +28,7 @@ type FormState = null | { mode: "add" } | { mode: "edit"; product: Product };
 
 const filterClass = (active: boolean) =>
   `input w-auto cursor-pointer pr-8 ${
-    active ? "border-purple-300 bg-purple-50 text-purple-700" : ""
+    active ? "border-purple-500/40 bg-purple-500/10 text-purple-300" : ""
   }`;
 
 function FilterSelect({
@@ -67,7 +67,7 @@ function showLimitReachedToast() {
         Upgrade to Pro for unlimited inventory items.{" "}
         <Link
           href="/upgrade"
-          className="text-purple-500 hover:text-purple-600 underline"
+          className="text-purple-400 hover:text-purple-300 underline"
         >
           Upgrade now
         </Link>
@@ -244,16 +244,16 @@ export default function Inventory() {
             className="fixed inset-0 z-10"
             onClick={() => setShowImportExport(false)}
           />
-          <div className="card absolute right-0 z-20 mt-2 w-44 py-1">
+          <div className="absolute right-0 z-20 mt-2 w-44 animate-scale-in rounded-lg border border-line/10 bg-surface-2 p-1 shadow-2xl">
             <button
-              className="flex w-full items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-gray-50"
+              className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-fg hover:bg-white/[0.06]"
               onClick={() => fileInputRef.current?.click()}
             >
               <UploadIcon />
               Import CSV
             </button>
             <button
-              className="flex w-full items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-gray-50"
+              className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-[13px] text-fg hover:bg-white/[0.06]"
               onClick={exportToCSV}
             >
               <DownloadIcon />
@@ -286,7 +286,7 @@ export default function Inventory() {
         }
       />
 
-      <div className="mx-8 my-6">
+      <div className="mx-5 sm:mx-8 my-6">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
           <input
             type="search"
@@ -317,7 +317,7 @@ export default function Inventory() {
               onChange={setCategory}
             />
 
-            <div className="mx-1 hidden h-6 w-px bg-gray-200 sm:block" />
+            <div className="mx-1 hidden h-6 w-px bg-white/10 sm:block" />
 
             {isEditMode && (
               <button onClick={handleSelectAll} className="btn-secondary">
@@ -343,11 +343,11 @@ export default function Inventory() {
 
         {products.length === 0 ? (
           <div className="card mt-6 flex flex-col items-center px-6 py-16 text-center">
-            <div className="mb-4 rounded-full bg-purple-50 p-3 text-purple-600">
+            <div className="mb-4 rounded-full bg-purple-500/10 p-3 text-purple-300">
               <PlusIcon />
             </div>
-            <h2 className="font-semibold text-slate-900">No products yet</h2>
-            <p className="mt-1 max-w-sm text-sm text-gray-500 text-wrap">
+            <h2 className="font-semibold text-fg">No products yet</h2>
+            <p className="mt-1 max-w-sm text-sm text-fg-muted text-wrap">
               Add your first item to start tracking purchases, sales and profit.
             </p>
             <button
@@ -358,7 +358,7 @@ export default function Inventory() {
             </button>
           </div>
         ) : filteredProducts.length === 0 ? (
-          <p className="card mt-6 px-6 py-10 text-center text-sm text-gray-500">
+          <p className="card mt-6 px-6 py-10 text-center text-sm text-fg-muted">
             No products match your search or filters.
           </p>
         ) : (

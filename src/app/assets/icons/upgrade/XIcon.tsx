@@ -1,7 +1,7 @@
 export default function XIcon() {
   return (
     <svg
-      className="w-5 h-5 text-red-500 mr-2"
+      className="w-5 h-5 text-red-400 mr-2"
       fill="none"
       stroke="currentColor"
       viewBox="0 0 24 24"

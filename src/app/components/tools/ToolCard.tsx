@@ -28,25 +28,25 @@ export default function ToolCard({
   return (
     <div className="card overflow-hidden">
       <button
-        className="flex w-full cursor-pointer items-center justify-between p-4 text-left transition-colors hover:bg-gray-50"
+        className="flex w-full cursor-pointer items-center justify-between p-4 text-left transition-colors hover:bg-white/[0.03]"
         aria-expanded={expanded}
         onClick={onToggle}
       >
         <div className="flex items-center">
-          <div className="mr-4 rounded-lg bg-purple-50 p-2.5">
-            <div className="text-purple-500">{icon}</div>
+          <div className="mr-4 rounded-lg bg-purple-500/10 p-2.5">
+            <div className="text-purple-400">{icon}</div>
           </div>
           <div>
-            <h2 className="font-semibold text-slate-900">{title}</h2>
-            <p className="text-sm text-wrap text-gray-500">{description}</p>
+            <h2 className="font-semibold text-fg">{title}</h2>
+            <p className="text-sm text-wrap text-fg-muted">{description}</p>
           </div>
         </div>
-        <div className="flex-shrink-0 text-gray-400">
+        <div className="flex-shrink-0 text-fg-subtle">
           {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
         </div>
       </button>
       {expanded && (
-        <div className="border-t border-gray-100">
+        <div className="border-t border-line/[0.06]">
           <div className="p-4">{children}</div>
         </div>
       )}

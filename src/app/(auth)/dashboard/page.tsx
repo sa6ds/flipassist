@@ -70,14 +70,14 @@ export default function Dashboard() {
         scales: {
           x: {
             grid: { display: false },
-            ticks: { maxTicksLimit: 8, maxRotation: 0, color: "#6b7280" },
+            ticks: { maxTicksLimit: 8, maxRotation: 0, color: "#6e6e78" },
           },
           y: {
             beginAtZero: true,
-            grid: { color: "#f3f4f6" },
+            grid: { color: "rgba(255,255,255,0.05)" },
             border: { display: false },
             ticks: {
-              color: "#6b7280",
+              color: "#6e6e78",
               callback: (value) => formatCurrency(Number(value)),
             },
           },
@@ -89,6 +89,23 @@ export default function Dashboard() {
               usePointStyle: true,
               pointStyle: "rectRounded",
               boxHeight: 8,
+              color: "#a5a5af",
+              font: { size: 12 },
+            },
+          },
+          tooltip: {
+            backgroundColor: "#17171b",
+            borderColor: "rgba(255,255,255,0.1)",
+            borderWidth: 1,
+            titleColor: "#f0f0f3",
+            bodyColor: "#a5a5af",
+            padding: 10,
+            cornerRadius: 8,
+            boxPadding: 4,
+            usePointStyle: true,
+            callbacks: {
+              label: (ctx) =>
+                ` ${ctx.dataset.label}: ${formatCurrency(Number(ctx.parsed.y))}`,
             },
           },
         },
@@ -103,7 +120,7 @@ export default function Dashboard() {
         pageTitle="Dashboard"
         description="Your reselling business at a glance."
       />
-      <div className="mx-8 my-8 space-y-6">
+      <div className="mx-5 sm:mx-8 my-8 space-y-6">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
             icon={ArchiveIcon}
@@ -140,8 +157,8 @@ export default function Dashboard() {
 
         <div className="grid gap-6 xl:grid-cols-3">
           <div className="card p-5 xl:col-span-2">
-            <h2 className="font-semibold text-slate-900">Sales &amp; Profit</h2>
-            <p className="text-sm text-gray-500">
+            <h2 className="font-semibold text-fg">Sales &amp; Profit</h2>
+            <p className="text-sm text-fg-muted">
               Cumulative, by month of sale
             </p>
             <div className="relative mt-4 h-80 md:h-[420px]">

@@ -14,9 +14,7 @@ const ProBadge: FC<ProBadgeProps> = ({ size = "md" }) => {
   return (
     <span
       className={`${sizeClasses[size]} font-semibold rounded-full 
-      bg-gradient-to-r from-purple-500 to-purple-600 
-      text-white shadow-lg shadow-purple-500/30 
-      animate-background-shine border border-purple-400/50
+      bg-purple-500/15 text-purple-200 ring-1 ring-inset ring-purple-400/30
       flex items-center gap-1`}
     >
       <svg

@@ -27,12 +27,11 @@ interface TableProps {
 }
 
 const th =
-  "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500";
+  "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-fg-muted";
 const thMoney = `${th} text-right`;
-const td = "px-4 py-3 text-sm text-slate-700";
+const td = "px-4 py-3 text-sm text-fg";
 const tdMoney = `${td} text-right tabular-nums`;
-const checkbox =
-  "h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500";
+const checkbox = "h-4 w-4 cursor-pointer accent-purple-500";
 
 const Table: React.FC<TableProps> = ({
   filteredProducts,
@@ -47,7 +46,7 @@ const Table: React.FC<TableProps> = ({
   return (
     <div className="card mb-24 mt-6 hidden overflow-x-auto xl:block">
       <table className="w-full whitespace-nowrap">
-        <thead className="border-b border-gray-200 bg-gray-50">
+        <thead className="border-b border-line/[0.08] bg-white/[0.03]">
           <tr>
             {isEditMode && (
               <th className={`${th} w-10`}>
@@ -78,14 +77,14 @@ const Table: React.FC<TableProps> = ({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-line/[0.06]">
           {filteredProducts.map((product) => {
             const profit = profitOf(product);
             const selected = selectedProducts.includes(product.id);
             return (
               <tr
                 key={product.id}
-                className={`transition-colors hover:bg-gray-50 ${
+                className={`transition-colors hover:bg-white/[0.03] ${
                   selected ? "bg-purple-50/60" : ""
                 }`}
               >
@@ -103,7 +102,7 @@ const Table: React.FC<TableProps> = ({
                 <td className={`${td} max-w-[320px] truncate font-semibold`}>
                   {isEditMode ? (
                     <button
-                      className="truncate text-slate-900 hover:text-purple-700"
+                      className="truncate text-fg hover:text-purple-300"
                       onClick={() => handleStartEditing(product)}
                     >
                       {product.name}
@@ -113,7 +112,7 @@ const Table: React.FC<TableProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       href={stockXSearchUrl(product.name)}
-                      className="text-slate-900 hover:text-purple-700 hover:underline"
+                      className="text-fg hover:text-purple-300 hover:underline"
                     >
                       {product.name}
                     </a>
@@ -135,10 +134,10 @@ const Table: React.FC<TableProps> = ({
                 <td
                   className={`${tdMoney} font-semibold ${
                     profit == null
-                      ? "text-gray-400"
+                      ? "text-fg-subtle"
                       : profit < 0
-                        ? "text-red-600"
-                        : "text-green-600"
+                        ? "text-red-400"
+                        : "text-emerald-400"
                   }`}
                 >
                   {profit != null ? formatCurrency(profit) : "—"}
@@ -148,7 +147,7 @@ const Table: React.FC<TableProps> = ({
                 <td className={td}>{product.purchaseDate}</td>
                 <td className={td}>{product.saleDate}</td>
                 <td className={td}>{product.dateAdded}</td>
-                <td className={`${td} max-w-[240px] truncate text-gray-500`}>
+                <td className={`${td} max-w-[240px] truncate text-fg-muted`}>
                   {product.notes}
                 </td>
                 <td className={`${td} text-right`}>
@@ -165,7 +164,7 @@ const Table: React.FC<TableProps> = ({
                       />
                     </button>
                     <button
-                      className="btn-ghost btn-sm hover:bg-red-50"
+                      className="btn-ghost btn-sm hover:bg-red-500/10"
                       onClick={() => deleteProduct(product.id)}
                       aria-label={`Delete ${product.name}`}
                     >

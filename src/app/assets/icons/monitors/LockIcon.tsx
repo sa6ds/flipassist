@@ -1,7 +1,7 @@
 export default function LockIcon() {
   return (
     <svg
-      className="w-10 h-10 text-purple-600"
+      className="w-10 h-10 text-purple-300"
       fill="none"
       stroke="currentColor"
       viewBox="0 0 24 24"

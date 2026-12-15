@@ -68,7 +68,7 @@ const PricingToggle = ({
     <div className="flex items-center justify-start space-x-3 mb-8">
       <span
         className={`text-sm font-medium ${
-          billingPeriod === "monthly" ? "text-gray-900" : "text-gray-500"
+          billingPeriod === "monthly" ? "text-fg" : "text-fg-muted"
         }`}
       >
         Monthly
@@ -77,8 +77,8 @@ const PricingToggle = ({
         onClick={() =>
           setBillingPeriod(billingPeriod === "monthly" ? "yearly" : "monthly")
         }
-        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
-          billingPeriod === "yearly" ? "bg-purple-500" : "bg-gray-200"
+        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-bg ${
+          billingPeriod === "yearly" ? "bg-purple-500" : "bg-white/10"
         }`}
       >
         <span
@@ -89,7 +89,7 @@ const PricingToggle = ({
       </button>
       <span
         className={`text-sm font-medium ${
-          billingPeriod === "yearly" ? "text-gray-900" : "text-gray-500"
+          billingPeriod === "yearly" ? "text-fg" : "text-fg-muted"
         }`}
       >
         Yearly
@@ -112,7 +112,7 @@ export default function UpgradePage() {
         <div className="flex flex-col items-start">
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-bold">${MONTHLY_PRICE}</span>
-            <span className="text-lg text-gray-500">/month</span>
+            <span className="text-lg text-fg-muted">/month</span>
           </div>
         </div>
       );
@@ -122,15 +122,15 @@ export default function UpgradePage() {
       <div className="flex flex-col items-start">
         <div className="flex items-baseline gap-2">
           <span className="text-3xl font-bold">${YEARLY_MONTHLY_PRICE}</span>
-          <span className="text-lg text-gray-500">/month</span>
+          <span className="text-lg text-fg-muted">/month</span>
         </div>
         <div className="flex flex-col items-start mt-2">
-          <span className="text-sm text-gray-500">billed annually at</span>
+          <span className="text-sm text-fg-muted">billed annually at</span>
           <div className="flex items-center gap-2">
-            <span className="text-base line-through text-gray-400">
+            <span className="text-base line-through text-fg-subtle">
               ${MONTHLY_TOTAL}
             </span>
-            <span className="text-lg font-semibold text-purple-600">
+            <span className="text-lg font-semibold text-purple-300">
               ${YEARLY_PRICE}
             </span>
           </div>
@@ -245,15 +245,16 @@ export default function UpgradePage() {
   };
 
   return (
-    <div className="min-h-screen bg-grid-gray-200">
-      <div className="bg-gradient-to-b from-transparent to-slate-50 min-h-screen">
+    <div className="relative flex min-h-screen flex-col">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[600px] bg-glow" />
+      <div className="relative flex flex-1 flex-col">
         <Navbar />
-        <div className="flex flex-col items-center justify-center p-4">
+        <div className="flex flex-col items-center justify-center px-5 py-16">
           <div className="max-w-4xl w-full text-center mb-8">
-            <h1 className="text-slate-900 tracking-tighter text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
+            <h1 className="text-gradient mb-4 text-4xl font-bold tracking-[-0.03em] md:text-5xl">
               Upgrade Your Reselling Experience
             </h1>
-            <p className="text-lg text-gray-600">
+            <p className="text-lg text-fg-muted">
               Take your flipping game to the next level with flipassist Pro
             </p>
           </div>
@@ -263,29 +264,27 @@ export default function UpgradePage() {
             setBillingPeriod={setBillingPeriod}
           />
 
-          <div className="grid md:grid-cols-2 gap-8 w-full max-w-4xl mb-8">
+          <div className="mb-8 grid w-full max-w-4xl gap-4 md:grid-cols-2">
             {tiers.map((tier) => (
               <div
                 key={tier.name}
-                className={`bg-white rounded-lg shadow-md overflow-hidden relative ${
+                className={`relative overflow-hidden rounded-xl ${
                   tier.name === "Pro"
-                    ? "border-2 border-purple-500"
-                    : "border border-gray-200"
+                    ? "border border-purple-500/40 bg-gradient-to-b from-purple-500/[0.12] to-surface shadow-[0_30px_80px_-30px_rgb(147_51_234/0.6)]"
+                    : "card"
                 }`}
               >
                 {tier.name === "Pro" && billingPeriod === "yearly" && (
                   <div className="absolute top-4 right-4">
-                    <div className="bg-purple-100 text-purple-800 text-sm px-3 py-1 rounded-full">
-                      <span className="font-medium">Best Value 🌟</span>
+                    <div className="pill bg-purple-500/15 text-purple-200 ring-purple-400/30">
+                      <span>Best value</span>
                     </div>
                   </div>
                 )}
-                <div className="p-6">
-                  <h2 className="text-2xl font-extrabold text-gray-900 mb-2">
-                    {tier.name}
-                  </h2>
-                  <p className="text-gray-600 mb-4">{tier.description}</p>
-                  <div className="text-3xl font-bold text-gray-900 mb-6">
+                <div className="p-8">
+                  <h2 className="mb-1 font-semibold text-fg">{tier.name}</h2>
+                  <p className="text-fg-muted mb-4">{tier.description}</p>
+                  <div className="text-3xl font-bold text-fg mb-6">
                     {getTierPrice(tier.name)}
                   </div>
                   <ul className="space-y-3 mb-6">
@@ -298,7 +297,7 @@ export default function UpgradePage() {
                     {tier.limitations?.map((limitation) => (
                       <li
                         key={limitation}
-                        className="flex items-center text-gray-500"
+                        className="flex items-center text-fg-muted"
                       >
                         <XIcon />
                         <span>{limitation}</span>
@@ -306,11 +305,9 @@ export default function UpgradePage() {
                     ))}
                   </ul>
                   <button
-                    className={`w-full py-2 px-4 rounded-md transition-colors ${
-                      tier.name === "Pro"
-                        ? "bg-purple-600 hover:bg-purple-700 text-white"
-                        : "bg-gray-500 hover:bg-gray-600 text-white"
-                    } ${isLoading ? "opacity-50 cursor-not-allowed" : ""}`}
+                    className={`h-10 w-full ${
+                      tier.name === "Pro" ? "btn-primary" : "btn-secondary"
+                    }`}
                     disabled={isLoading || (tier.name === "Pro" && isPro)}
                     onClick={
                       tier.name === "Pro" ? handleUpgradeClick : undefined
@@ -325,11 +322,11 @@ export default function UpgradePage() {
 
           {isPro && (
             <div className="text-center mb-8">
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-fg-muted">
                 Want to cancel your subscription? Visit your{" "}
                 <a
                   href="/settings"
-                  className="text-purple-500 hover:text-purple-600 underline"
+                  className="text-purple-400 hover:text-purple-300 underline"
                 >
                   settings page
                 </a>
@@ -337,7 +334,9 @@ export default function UpgradePage() {
             </div>
           )}
         </div>
-        <Footer />
+        <div className="mt-auto border-t border-line/[0.06]">
+          <Footer />
+        </div>
       </div>
     </div>
   );

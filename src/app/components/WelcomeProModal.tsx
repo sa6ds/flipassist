@@ -16,9 +16,9 @@ export default function WelcomeProModal({
       <div className="p-6">
         <div className="mb-4">
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center">
+            <div className="w-16 h-16 bg-purple-500/15 rounded-full flex items-center justify-center">
               <svg
-                className="w-8 h-8 text-purple-600"
+                className="w-8 h-8 text-purple-300"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -32,10 +32,10 @@ export default function WelcomeProModal({
               </svg>
             </div>
           </div>
-          <h3 className="mb-2 text-center text-xl font-bold text-slate-900">
+          <h3 className="mb-2 text-center text-xl font-bold text-fg">
             Welcome to Pro! 🎉
           </h3>
-          <div className="space-y-3 text-sm text-gray-600">
+          <div className="space-y-3 text-sm text-fg-muted">
             <p className="text-center">
               Thank you for upgrading to Pro! You now have access to:
             </p>

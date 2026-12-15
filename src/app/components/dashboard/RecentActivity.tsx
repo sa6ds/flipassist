@@ -19,20 +19,20 @@ interface RecentActivityProps {
 
 export const RecentActivity = ({ products }: RecentActivityProps) => (
   <div className="card p-5">
-    <h2 className="font-semibold text-slate-900">Recent Activity</h2>
+    <h2 className="font-semibold text-fg">Recent Activity</h2>
     {products.length === 0 ? (
-      <p className="mt-4 text-sm text-gray-500 text-wrap">
+      <p className="mt-4 text-sm text-fg-muted text-wrap">
         Items you add will show up here.
       </p>
     ) : (
-      <ul className="mt-3 divide-y divide-gray-100">
+      <ul className="mt-3 divide-y divide-line/[0.06]">
         {products.slice(0, 7).map((product) => {
           const icon =
             (product.category && CATEGORY_ICONS[product.category]) ||
             DEFAULT_ICON;
           return (
             <li key={product.id} className="flex items-center gap-3 py-3">
-              <div className="shrink-0 rounded-lg bg-gray-50 p-2">
+              <div className="shrink-0 rounded-lg bg-white/[0.03] p-2">
                 <Image
                   src={icon.src}
                   alt={icon.alt}
@@ -40,10 +40,10 @@ export const RecentActivity = ({ products }: RecentActivityProps) => (
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-slate-900">
+                <p className="truncate text-sm font-semibold text-fg">
                   {product.name}
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-fg-muted">
                   Added {product.dateAdded}
                 </p>
               </div>

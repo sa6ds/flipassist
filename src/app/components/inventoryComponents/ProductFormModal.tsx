@@ -105,7 +105,7 @@ export default function ProductFormModal({
   return (
     <Modal onClose={onClose}>
       <div className="p-6">
-        <h3 className="mb-5 pr-8 text-lg font-bold text-slate-900">
+        <h3 className="mb-5 pr-8 text-lg font-bold text-fg">
           {product ? `Edit ${product.name}` : "Add Product"}
         </h3>
         <form
@@ -117,7 +117,7 @@ export default function ProductFormModal({
           {errorMessages.map((message) => (
             <p
               key={message}
-              className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700"
+              className="rounded-lg bg-red-500/10 px-3 py-2 text-sm font-semibold text-red-300"
             >
               • {message}
             </p>

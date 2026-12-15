@@ -66,7 +66,7 @@ export default function CardGenerator({ expanded, onToggle }: ToolProps) {
       title="Credit Card Generator"
       description="Generate test credit card numbers"
       icon={
-        <div className="text-purple-500">
+        <div className="text-purple-400">
           <CreditCardIcon />
         </div>
       }
@@ -111,7 +111,7 @@ export default function CardGenerator({ expanded, onToggle }: ToolProps) {
                 </button>
               </div>
             </div>
-            <div className="h-[200px] w-full overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <div className="h-[200px] w-full overflow-y-auto rounded-lg border border-line/[0.08] bg-white/[0.03] p-4">
               <div className="space-y-2">
                 {generatedCards.map((card, index) => (
                   <p key={index} className="text-sm font-mono">

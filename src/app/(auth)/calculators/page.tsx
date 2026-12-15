@@ -85,11 +85,11 @@ export default function Calculator() {
         description="Estimate fees and profit before you list."
       />
 
-      <div className="mx-8 my-8 grid gap-6 lg:grid-cols-5">
+      <div className="mx-5 sm:mx-8 my-8 grid gap-6 lg:grid-cols-5">
         <div className="card p-6 lg:col-span-3">
           <div
             role="tablist"
-            className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1 sm:grid-cols-5"
+            className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-white/[0.05] p-1 sm:grid-cols-5"
           >
             {PLATFORMS.map((platform) => {
               const active = selectedPlatform.id === platform.id;
@@ -101,8 +101,8 @@ export default function Calculator() {
                   onClick={() => setSelectedPlatform(platform)}
                   className={`rounded-md px-2 py-1.5 text-sm transition-all ${
                     active
-                      ? "bg-white font-semibold text-slate-900 shadow-sm"
-                      : "text-gray-600 hover:text-slate-900"
+                      ? "bg-surface font-semibold text-fg shadow-sm"
+                      : "text-fg-muted hover:text-fg"
                   }`}
                 >
                   {platform.name}
@@ -118,10 +118,8 @@ export default function Calculator() {
               <DollarIcon size={22} />
             </div>
             <div>
-              <h2 className="font-semibold text-slate-900">
-                {selectedPlatform.name}
-              </h2>
-              <p className="text-sm text-gray-500 text-wrap">
+              <h2 className="font-semibold text-fg">{selectedPlatform.name}</h2>
+              <p className="text-sm text-fg-muted text-wrap">
                 {platformHint[selectedPlatform.id]}
               </p>
             </div>
@@ -234,26 +232,26 @@ export default function Calculator() {
         </div>
 
         <div className="card p-6 lg:col-span-2">
-          <h2 className="mb-4 font-semibold text-slate-900">Breakdown</h2>
+          <h2 className="mb-4 font-semibold text-fg">Breakdown</h2>
           {profit !== null && platformFee !== null ? (
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <dt className="text-gray-500">Platform fee</dt>
-                <dd className="font-semibold text-slate-900">
+                <dt className="text-fg-muted">Platform fee</dt>
+                <dd className="font-semibold text-fg">
                   {formatCurrency(platformFee)}
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-gray-500">You receive</dt>
-                <dd className="font-semibold text-slate-900">
+                <dt className="text-fg-muted">You receive</dt>
+                <dd className="font-semibold text-fg">
                   {formatCurrency(totalReceived ?? 0)}
                 </dd>
               </div>
-              <div className="flex items-baseline justify-between border-t border-gray-100 pt-3">
-                <dt className="font-semibold text-slate-700">Profit</dt>
+              <div className="flex items-baseline justify-between border-t border-line/[0.06] pt-3">
+                <dt className="font-semibold text-fg">Profit</dt>
                 <dd
                   className={`text-2xl font-bold ${
-                    profit >= 0 ? "text-green-600" : "text-red-600"
+                    profit >= 0 ? "text-emerald-400" : "text-red-400"
                   }`}
                 >
                   {formatCurrency(profit)}
@@ -261,7 +259,7 @@ export default function Calculator() {
               </div>
             </dl>
           ) : (
-            <p className="text-sm text-gray-500 text-wrap">
+            <p className="text-sm text-fg-muted text-wrap">
               Enter a purchase and sale price, then hit Calculate to see fees
               and profit.
             </p>
@@ -289,7 +287,7 @@ function MoneyInput({
         {label}
       </label>
       <div className="relative">
-        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-gray-400">
+        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-fg-subtle">
           $
         </span>
         <input

@@ -20,10 +20,10 @@ function Detail({ label, value }: { label: string; value?: React.ReactNode }) {
   if (value == null || value === "") return null;
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+      <dt className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
         {label}
       </dt>
-      <dd className="mt-0.5 text-sm text-slate-700">{value}</dd>
+      <dd className="mt-0.5 text-sm text-fg">{value}</dd>
     </div>
   );
 }
@@ -44,14 +44,14 @@ const MobileTable: React.FC<Props> = ({
         return (
           <div
             key={product.id}
-            className={`card p-5 ${selected ? "border-purple-300 ring-2 ring-purple-100" : ""}`}
+            className={`card p-5 ${selected ? "border-purple-500/40 ring-2 ring-purple-500/20" : ""}`}
           >
             <div className="flex items-start gap-3">
               {isEditMode && (
                 <input
                   type="checkbox"
                   aria-label={`Select ${product.name}`}
-                  className="mt-1 h-5 w-5 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                  className="mt-1 h-4 w-4 cursor-pointer accent-purple-500"
                   checked={selected}
                   onChange={() => handleSelectProduct(product.id)}
                 />
@@ -59,7 +59,7 @@ const MobileTable: React.FC<Props> = ({
               <div className="min-w-0 flex-1">
                 {isEditMode ? (
                   <button
-                    className="block max-w-full truncate text-left font-bold text-slate-900"
+                    className="block max-w-full truncate text-left font-bold text-fg"
                     onClick={() => handleStartEditing(product)}
                   >
                     {product.name}
@@ -69,7 +69,7 @@ const MobileTable: React.FC<Props> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     href={stockXSearchUrl(product.name)}
-                    className="block truncate font-bold text-slate-900 hover:text-purple-700"
+                    className="block truncate font-bold text-fg hover:text-purple-300"
                   >
                     {product.name}
                   </a>
@@ -91,7 +91,7 @@ const MobileTable: React.FC<Props> = ({
                   />
                 </button>
                 <button
-                  className="btn-ghost btn-sm hover:bg-red-50"
+                  className="btn-ghost btn-sm hover:bg-red-500/10"
                   onClick={() => deleteProduct(product.id)}
                   aria-label={`Delete ${product.name}`}
                 >
@@ -114,31 +114,31 @@ const MobileTable: React.FC<Props> = ({
             </dl>
 
             {product.notes && (
-              <p className="mt-4 whitespace-break-spaces rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-600">
+              <p className="mt-4 whitespace-break-spaces rounded-lg bg-white/[0.03] px-3 py-2 text-sm text-fg-muted">
                 {product.notes}
               </p>
             )}
 
-            <div className="mt-4 flex items-end justify-between border-t border-gray-100 pt-4 text-sm tabular-nums">
+            <div className="mt-4 flex items-end justify-between border-t border-line/[0.06] pt-4 text-sm tabular-nums">
               <div>
-                <p className="text-xs text-gray-400">Cost</p>
-                <p className="font-semibold text-slate-900">
+                <p className="text-xs text-fg-subtle">Cost</p>
+                <p className="font-semibold text-fg">
                   {formatCurrency(product.purchasePrice)}
                 </p>
               </div>
               {product.salePrice != null && (
                 <div className="text-center">
-                  <p className="text-xs text-gray-400">Sold for</p>
-                  <p className="font-semibold text-slate-900">
+                  <p className="text-xs text-fg-subtle">Sold for</p>
+                  <p className="font-semibold text-fg">
                     {formatCurrency(product.salePrice)}
                   </p>
                 </div>
               )}
               {profit != null && (
                 <div className="text-right">
-                  <p className="text-xs text-gray-400">Profit</p>
+                  <p className="text-xs text-fg-subtle">Profit</p>
                   <p
-                    className={`font-bold ${profit < 0 ? "text-red-600" : "text-green-600"}`}
+                    className={`font-bold ${profit < 0 ? "text-red-400" : "text-emerald-400"}`}
                   >
                     {formatCurrency(profit)}
                   </p>

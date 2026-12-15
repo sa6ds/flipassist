@@ -23,8 +23,8 @@ interface MonitorItemProps {
 
 const MonitorItem = ({ monitor, index, removeMonitor }: MonitorItemProps) => (
   <div className="card w-full overflow-hidden md:w-[420px]">
-    <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-      <h2 className="font-semibold text-slate-900">{monitor.name}</h2>
+    <div className="flex items-center justify-between border-b border-line/[0.06] px-4 py-3">
+      <h2 className="font-semibold text-fg">{monitor.name}</h2>
       <button
         className="btn-ghost btn-sm"
         onClick={() => removeMonitor(index)}
@@ -93,7 +93,7 @@ export default function Monitors() {
           !isPro ? "opacity-20 pointer-events-none" : ""
         } relative flex-1`}
       >
-        <div className="mx-8 my-6 flex max-w-md gap-2">
+        <div className="mx-5 sm:mx-8 my-6 flex max-w-md gap-2">
           <input
             className="input"
             aria-label="Twitter username"
@@ -106,7 +106,7 @@ export default function Monitors() {
             Add
           </button>
         </div>
-        <div className="mx-8 mb-12 flex flex-wrap gap-6">
+        <div className="mx-5 sm:mx-8 mb-12 flex flex-wrap gap-6">
           {monitors.map((monitor, index) => (
             <MonitorItem
               key={monitor.name}
@@ -120,16 +120,16 @@ export default function Monitors() {
 
       {/* Premium Overlay */}
       {!isPro && !isLoading && (
-        <div className="fixed inset-0 md:left-[250px] z-40 flex items-center justify-center overflow-hidden">
-          <div className="absolute inset-0 backdrop-blur-[2px] bg-white/50" />
+        <div className="fixed inset-0 md:left-[240px] z-40 flex items-center justify-center overflow-hidden">
+          <div className="absolute inset-0 bg-bg/70 backdrop-blur-md" />
           <div className="relative z-10 flex flex-col items-center justify-center p-6 w-[90%] sm:w-full max-w-xl">
-            <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-purple-100">
+            <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-purple-500/15">
               <LockIcon />
             </div>
-            <h2 className="mb-2 w-full text-center text-2xl font-bold text-slate-900">
+            <h2 className="mb-2 w-full text-center text-2xl font-bold text-fg">
               Monitor Updates
             </h2>
-            <p className="text-gray-600 text-center mb-8 w-full max-w-sm">
+            <p className="text-fg-muted text-center mb-8 w-full max-w-sm">
               Stay ahead of the competition with real-time updates from popular
               sneaker accounts. Never miss a drop with our premium monitoring
               features.

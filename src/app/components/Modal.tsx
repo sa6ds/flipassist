@@ -21,11 +21,11 @@ export default function Modal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-[fade-in_0.15s_ease-out]"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className={`relative max-h-[90vh] w-full overflow-y-auto rounded-xl bg-white shadow-xl sm:w-[520px] ${className}`}
+        className={`relative max-h-[90vh] w-full overflow-y-auto animate-scale-in rounded-2xl border border-line/10 bg-surface-2 shadow-[0_24px_80px_-12px_rgb(0_0_0/0.8)] sm:w-[520px] ${className}`}
       >
         <button
           type="button"

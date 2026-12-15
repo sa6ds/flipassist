@@ -41,7 +41,7 @@ export default function GmailDotTrick({ expanded, onToggle }: ToolProps) {
       title="Gmail Dot Trick"
       description="Generate Gmail variations using the dot trick"
       icon={
-        <div className="text-purple-500">
+        <div className="text-purple-400">
           <MailIcon />
         </div>
       }
@@ -83,7 +83,7 @@ export default function GmailDotTrick({ expanded, onToggle }: ToolProps) {
                 </button>
               </div>
             </div>
-            <div className="h-[200px] w-full overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <div className="h-[200px] w-full overflow-y-auto rounded-lg border border-line/[0.08] bg-white/[0.03] p-4">
               <div className="space-y-2">
                 {dotTrickEmails.map((email, index) => (
                   <p key={index} className="text-sm">

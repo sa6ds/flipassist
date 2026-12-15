@@ -83,7 +83,7 @@ export default function ShoeSizeConverter({ expanded, onToggle }: ToolProps) {
       title="Shoe Size Converter"
       description="Convert shoe sizes between US, UK, EU, and CM"
       icon={
-        <div className="text-purple-500">
+        <div className="text-purple-400">
           <StepsIcon />
         </div>
       }
@@ -139,19 +139,19 @@ export default function ShoeSizeConverter({ expanded, onToggle }: ToolProps) {
         </button>
         {convertedSizes && (
           <div className="mt-4 grid grid-cols-4 gap-4 text-center">
-            <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <div className="rounded-lg border border-line/[0.08] bg-white/[0.03] p-4">
               <h4 className="font-semibold">US</h4>
               <p className="text-2xl font-bold">{convertedSizes.US}</p>
             </div>
-            <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <div className="rounded-lg border border-line/[0.08] bg-white/[0.03] p-4">
               <h4 className="font-semibold">UK</h4>
               <p className="text-2xl font-bold">{convertedSizes.UK}</p>
             </div>
-            <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <div className="rounded-lg border border-line/[0.08] bg-white/[0.03] p-4">
               <h4 className="font-semibold">EU</h4>
               <p className="text-2xl font-bold">{convertedSizes.EU}</p>
             </div>
-            <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <div className="rounded-lg border border-line/[0.08] bg-white/[0.03] p-4">
               <h4 className="font-semibold">CM</h4>
               <p className="text-2xl font-bold">{convertedSizes.CM}</p>
             </div>
