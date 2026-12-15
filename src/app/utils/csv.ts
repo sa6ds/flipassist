@@ -24,6 +24,10 @@ function escapeField(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
+export function rowsToCSV(rows: string[][]): string {
+  return rows.map((row) => row.map(escapeField).join(",")).join("\n");
+}
+
 export function productsToCSV(products: Product[]): string {
   const rows = products.map((p) => [
     p.name,
@@ -40,9 +44,7 @@ export function productsToCSV(products: Product[]): string {
     p.fees != null ? String(p.fees) : "",
     p.shippingCost != null ? String(p.shippingCost) : "",
   ]);
-  return [HEADERS, ...rows]
-    .map((row) => row.map(escapeField).join(","))
-    .join("\n");
+  return rowsToCSV([HEADERS, ...rows]);
 }
 
 /** Splits CSV text into rows of fields, handling quoted fields. */

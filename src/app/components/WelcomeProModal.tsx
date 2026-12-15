@@ -42,6 +42,7 @@ export default function WelcomeProModal({
             <ul className="mx-auto w-fit list-disc space-y-1 pl-5">
               <li>Unlimited inventory items</li>
               <li>CSV import/export</li>
+              <li>Yearly profit report export</li>
               <li>Priority support</li>
             </ul>
           </div>

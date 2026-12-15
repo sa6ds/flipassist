@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { CircleDollarSign, Pencil, Trash2 } from "lucide-react";
 import React from "react";
 import CategoryIcon from "@/app/components/CategoryIcon";
 import StatusPill from "@/app/components/StatusPill";
@@ -6,11 +6,14 @@ import type { Product } from "@/app/types";
 import { formatCurrency } from "@/app/utils/format";
 import { stockXSearchUrl } from "./Table";
 import { profitOf } from "@/app/utils/profit";
+import { isSold } from "@/app/utils/stats";
+import DaysHeld from "./DaysHeld";
 
 interface Props {
   filteredProducts: Product[];
   deleteProduct: (productId: string) => void;
   handleStartEditing: (product: Product) => void;
+  handleSell: (product: Product) => void;
   handleSelectProduct: (productId: string) => void;
   selectedProducts: string[];
   isEditMode: boolean;
@@ -32,12 +35,13 @@ const MobileTable: React.FC<Props> = ({
   filteredProducts,
   deleteProduct,
   handleStartEditing,
+  handleSell,
   handleSelectProduct,
   selectedProducts,
   isEditMode,
 }) => {
   return (
-    <div className="mb-16 mt-6 grid gap-4 sm:grid-cols-2 xl:hidden">
+    <div className="mb-16 mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:hidden">
       {filteredProducts.map((product) => {
         const profit = profitOf(product);
         const selected = selectedProducts.includes(product.id);
@@ -80,6 +84,16 @@ const MobileTable: React.FC<Props> = ({
                 </div>
               </div>
               <div className="flex shrink-0 gap-1">
+                {!isSold(product) && (
+                  <button
+                    className="btn-ghost btn-sm hover:bg-emerald-500/10 hover:text-emerald-300"
+                    onClick={() => handleSell(product)}
+                    aria-label={`Mark ${product.name} as sold`}
+                    title="Mark as sold"
+                  >
+                    <CircleDollarSign size={14} />
+                  </button>
+                )}
                 <button
                   className="btn-ghost btn-sm"
                   onClick={() => handleStartEditing(product)}
@@ -102,6 +116,7 @@ const MobileTable: React.FC<Props> = ({
               <Detail label="SKU" value={product.sku} />
               <Detail label="Platform" value={product.platform} />
               <Detail label="Category" value={product.category} />
+              <Detail label="Held" value={<DaysHeld product={product} />} />
               <Detail label="Purchased" value={product.purchaseDate} />
               <Detail label="Sold" value={product.saleDate} />
             </dl>

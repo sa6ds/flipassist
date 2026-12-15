@@ -1,6 +1,7 @@
 import {
   ArchiveIcon,
   CalculatorIcon,
+  FinancesIcon,
   GridIcon,
   SlidersIcon,
   ToolIcon,
@@ -20,12 +21,18 @@ export const SidebarData = [
     new: false,
   },
   {
+    title: "Finances",
+    icon: <FinancesIcon size={16} />,
+    path: "/finances",
+    new: true,
+  },
+  {
     title: "Calculators",
     icon: <CalculatorIcon size={16} />,
     path: "/calculators",
     new: false,
   },
-  { title: "Tools", icon: <ToolIcon size={16} />, path: "/tools", new: true },
+  { title: "Tools", icon: <ToolIcon size={16} />, path: "/tools", new: false },
   {
     title: "Settings",
     icon: <SlidersIcon size={16} />,

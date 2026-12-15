@@ -8,6 +8,7 @@ import Header from "@/app/components/Header";
 import Table from "@/app/components/inventoryComponents/Table";
 import MobileTable from "@/app/components/inventoryComponents/MobileTable";
 import ProductFormModal from "@/app/components/inventoryComponents/ProductFormModal";
+import SellModal from "@/app/components/inventoryComponents/SellModal";
 import ConfirmDeleteModal from "@/app/components/inventoryComponents/ConfirmDeleteModal";
 import DowngradeWarningModal from "@/app/components/inventoryComponents/DowngradeWarningModal";
 import { ItemLimitError, useInventory } from "@/app/hooks/useInventory";
@@ -19,10 +20,13 @@ import {
   PRODUCT_CATEGORIES,
   PRODUCT_STATUSES,
 } from "@/app/constants";
+import { daysHeld, isSold } from "@/app/utils/stats";
 import type { Product } from "@/app/types";
 
 /** Which product form is open: none, a new product, or editing one. */
 type FormState = null | { mode: "add" } | { mode: "edit"; product: Product };
+
+const AGE_FILTERS = ["30+ days", "60+ days", "90+ days"];
 
 const filterClass = (active: boolean) =>
   `input w-auto cursor-pointer pr-8 ${
@@ -89,6 +93,7 @@ export default function Inventory() {
     isOverLimit,
     addProduct,
     updateProduct,
+    setStatus: setProductStatus,
     deleteProducts,
     importProducts,
   } = useInventory();
@@ -97,8 +102,10 @@ export default function Inventory() {
   const [status, setStatus] = useState("");
   const [platform, setPlatform] = useState("");
   const [category, setCategory] = useState("");
+  const [age, setAge] = useState("");
 
   const [form, setForm] = useState<FormState>(null);
+  const [selling, setSelling] = useState<Product | null>(null);
   const [pendingDelete, setPendingDelete] = useState<string[] | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
@@ -117,9 +124,12 @@ export default function Inventory() {
         product.name.toLowerCase().includes(search) &&
         (status === "" || product.status === status) &&
         (platform === "" || product.platform === platform) &&
-        (category === "" || product.category === category),
+        (category === "" || product.category === category) &&
+        // The age filter finds slow movers, so it only matches unsold items.
+        (age === "" ||
+          (!isSold(product) && (daysHeld(product) ?? -1) >= parseInt(age))),
     );
-  }, [products, searchWord, status, platform, category]);
+  }, [products, searchWord, status, platform, category, age]);
 
   const selectAll =
     filteredProducts.length > 0 &&
@@ -147,6 +157,39 @@ export default function Inventory() {
         console.error("Error saving product:", error);
         toast.error("Couldn't save the product. Please try again.");
       }
+    }
+  };
+
+  const handleSell = async (product: Product) => {
+    try {
+      await updateProduct(product);
+      toast.success(`${product.name} marked as sold!`);
+      setSelling(null);
+    } catch (error) {
+      console.error("Error marking product as sold:", error);
+      toast.error("Couldn't save the sale. Please try again.");
+    }
+  };
+
+  const handleBulkStatus = async (newStatus: "Unlisted" | "Listed") => {
+    const changeable = products.filter(
+      (p) => selectedProducts.includes(p.id) && p.salePrice == null,
+    ).length;
+    const skipped = selectedProducts.length - changeable;
+    if (changeable === 0) {
+      toast.error("Those items are already sold.");
+      return;
+    }
+    try {
+      await setProductStatus(selectedProducts, newStatus);
+      toast.success(
+        `${changeable} ${changeable === 1 ? "item" : "items"} set to ${newStatus}` +
+          (skipped > 0 ? `, ${skipped} sold skipped` : ""),
+      );
+      exitEditMode();
+    } catch (error) {
+      console.error("Error updating status:", error);
+      toast.error("Couldn't update the status. Please try again.");
     }
   };
 
@@ -314,6 +357,12 @@ export default function Inventory() {
               options={PRODUCT_CATEGORIES}
               onChange={setCategory}
             />
+            <FilterSelect
+              label="Time held"
+              value={age}
+              options={AGE_FILTERS}
+              onChange={setAge}
+            />
 
             <div className="mx-1 hidden h-6 w-px bg-white/10 sm:block" />
 
@@ -321,6 +370,22 @@ export default function Inventory() {
               <button onClick={handleSelectAll} className="btn-secondary">
                 {selectAll ? "Deselect All" : "Select All"}
               </button>
+            )}
+            {isEditMode && selectedProducts.length > 0 && (
+              <select
+                aria-label="Set status of selected items"
+                className="input w-auto cursor-pointer pr-8"
+                value=""
+                onChange={(e) =>
+                  handleBulkStatus(e.target.value as "Unlisted" | "Listed")
+                }
+              >
+                <option value="" disabled>
+                  Set status
+                </option>
+                <option value="Listed">Listed</option>
+                <option value="Unlisted">Unlisted</option>
+              </select>
             )}
             {isEditMode && selectedProducts.length > 0 && (
               <button
@@ -366,6 +431,7 @@ export default function Inventory() {
               handleStartEditing={(product) =>
                 setForm({ mode: "edit", product })
               }
+              handleSell={setSelling}
               deleteProduct={(id) => setPendingDelete([id])}
               handleSelectProduct={handleSelectProduct}
               selectedProducts={selectedProducts}
@@ -379,6 +445,7 @@ export default function Inventory() {
               handleStartEditing={(product) =>
                 setForm({ mode: "edit", product })
               }
+              handleSell={setSelling}
               deleteProduct={(id) => setPendingDelete([id])}
               handleSelectProduct={handleSelectProduct}
               selectedProducts={selectedProducts}
@@ -393,6 +460,14 @@ export default function Inventory() {
           product={form.mode === "edit" ? form.product : undefined}
           onClose={() => setForm(null)}
           onSubmit={handleSubmitProduct}
+        />
+      )}
+
+      {selling && (
+        <SellModal
+          product={selling}
+          onClose={() => setSelling(null)}
+          onSubmit={handleSell}
         />
       )}
 

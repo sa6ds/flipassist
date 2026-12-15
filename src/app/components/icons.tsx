@@ -8,6 +8,7 @@ export {
   Wrench as ToolIcon,
   Settings2 as SlidersIcon,
   Tag as TagIcon,
+  ReceiptText as FinancesIcon,
   CircleDollarSign as DollarIcon,
   Footprints as SneakerIcon,
   Shirt as ClothingIcon,

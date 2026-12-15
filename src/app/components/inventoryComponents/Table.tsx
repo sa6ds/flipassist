@@ -1,10 +1,12 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { CircleDollarSign, Pencil, Trash2 } from "lucide-react";
 import React from "react";
 import CategoryIcon from "@/app/components/CategoryIcon";
 import StatusPill from "@/app/components/StatusPill";
 import type { Product } from "@/app/types";
 import { formatCurrency } from "@/app/utils/format";
 import { feesOf, profitOf } from "@/app/utils/profit";
+import { isSold } from "@/app/utils/stats";
+import DaysHeld from "./DaysHeld";
 
 export const stockXSearchUrl = (name: string) =>
   `https://stockx.com/search?s=${encodeURIComponent(name)}`;
@@ -12,6 +14,7 @@ export const stockXSearchUrl = (name: string) =>
 interface TableProps {
   filteredProducts: Product[];
   handleStartEditing: (product: Product) => void;
+  handleSell: (product: Product) => void;
   deleteProduct: (productId: string) => void;
   handleSelectProduct: (productId: string) => void;
   selectedProducts: string[];
@@ -25,11 +28,14 @@ const th =
 const thMoney = `${th} text-right`;
 const td = "px-4 py-3 text-sm text-fg";
 const tdMoney = `${td} text-right tabular-nums`;
+// Keeps the row buttons on screen while the wide table scrolls sideways.
+const stickyRight = "sticky right-0 border-l border-line/[0.06] bg-surface";
 const checkbox = "h-4 w-4 cursor-pointer accent-purple-500";
 
 const Table: React.FC<TableProps> = ({
   filteredProducts,
   handleStartEditing,
+  handleSell,
   deleteProduct,
   handleSelectProduct,
   selectedProducts,
@@ -57,6 +63,7 @@ const Table: React.FC<TableProps> = ({
             <th className={th}>Size</th>
             <th className={th}>SKU</th>
             <th className={th}>Status</th>
+            <th className={th}>Held</th>
             <th className={thMoney}>Purchase</th>
             <th className={thMoney}>Sale</th>
             <th className={thMoney}>Fees</th>
@@ -67,7 +74,7 @@ const Table: React.FC<TableProps> = ({
             <th className={th}>Sold</th>
             <th className={th}>Added</th>
             <th className={th}>Notes</th>
-            <th className={`${th} text-right`}>
+            <th className={`${th} ${stickyRight}`}>
               <span className="sr-only">Actions</span>
             </th>
           </tr>
@@ -80,7 +87,7 @@ const Table: React.FC<TableProps> = ({
               <tr
                 key={product.id}
                 className={`transition-colors hover:bg-white/[0.03] ${
-                  selected ? "bg-purple-50/60" : ""
+                  selected ? "bg-purple-500/10" : ""
                 }`}
               >
                 {isEditMode && (
@@ -121,6 +128,9 @@ const Table: React.FC<TableProps> = ({
                 <td className={td}>
                   <StatusPill status={product.status} />
                 </td>
+                <td className={`${td} tabular-nums`}>
+                  <DaysHeld product={product} />
+                </td>
                 <td className={tdMoney}>
                   {formatCurrency(product.purchasePrice)}
                 </td>
@@ -150,7 +160,7 @@ const Table: React.FC<TableProps> = ({
                       })()}
                 </td>
                 <td
-                  className={`${tdMoney} font-semibold ${
+                  className={`px-4 py-3 text-right text-sm font-semibold tabular-nums ${
                     profit == null
                       ? "text-fg-subtle"
                       : profit < 0
@@ -168,8 +178,18 @@ const Table: React.FC<TableProps> = ({
                 <td className={`${td} max-w-[240px] truncate text-fg-muted`}>
                   {product.notes}
                 </td>
-                <td className={`${td} text-right`}>
+                <td className={`px-3 py-3 ${stickyRight}`}>
                   <div className="flex justify-end gap-1">
+                    {!isSold(product) && (
+                      <button
+                        className="btn-ghost btn-sm hover:bg-emerald-500/10 hover:text-emerald-300"
+                        onClick={() => handleSell(product)}
+                        aria-label={`Mark ${product.name} as sold`}
+                        title="Mark as sold"
+                      >
+                        <CircleDollarSign size={14} />
+                      </button>
+                    )}
                     <button
                       className="btn-ghost btn-sm"
                       onClick={() => handleStartEditing(product)}

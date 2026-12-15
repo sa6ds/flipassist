@@ -132,6 +132,7 @@ export default function Home() {
     "Profit tracking",
     "Basic metrics",
     "Profit calculator",
+    "Expense tracking",
     "Reselling tools",
     "Up to 15 inventory items",
   ];
@@ -139,6 +140,7 @@ export default function Home() {
     "Everything in Free",
     "Unlimited inventory items",
     "Inventory import & export",
+    "Yearly profit report export",
     "Priority support & feature requests",
   ];
 

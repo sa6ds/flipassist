@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { doc, runTransaction } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import type { Product, UserDoc } from "@/app/types";
+import type { Product, ProductStatus, UserDoc } from "@/app/types";
 import { DOWNGRADE_GRACE_DAYS, FREE_ITEM_LIMIT } from "@/app/constants";
 import { dateValue } from "@/app/utils/dateUtils";
 import { useUserData } from "./useUserData";
@@ -50,6 +50,14 @@ export function useInventory() {
       current.map((p) => (p.id === product.id ? product : p)),
     );
 
+  /** Sold items keep their status: undoing a sale means clearing its price. */
+  const setStatus = (ids: string[], status: Exclude<ProductStatus, "Sold">) =>
+    updateProducts((current) =>
+      current.map((p) =>
+        ids.includes(p.id) && p.salePrice == null ? { ...p, status } : p,
+      ),
+    );
+
   const deleteProducts = (ids: string[]) =>
     updateProducts((current) => current.filter((p) => !ids.includes(p.id)));
 
@@ -81,6 +89,7 @@ export function useInventory() {
     isOverLimit,
     addProduct,
     updateProduct,
+    setStatus,
     deleteProducts,
     importProducts,
   };

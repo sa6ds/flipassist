@@ -70,6 +70,23 @@ export default function Calculator() {
     }
   };
 
+  // Every platform side by side, using the options picked on each tab.
+  const sale = Number.parseFloat(salePrice) || 0;
+  const purchase = Number.parseFloat(purchasePrice) || 0;
+  const shipping = Number.parseFloat(shippingCost) || 0;
+  const comparison = PLATFORMS.map((platform) => {
+    const fee = calculateFee(platform.id, {
+      sale,
+      shipping,
+      stockXLevel,
+      goatLocation: location,
+      goatSellerRating: sellerRating,
+      ebayCategory: category,
+    });
+    const payout = sale - fee - (platform.buyerPaysShipping ? 0 : shipping);
+    return { platform, fee, payout, profit: payout - purchase };
+  }).sort((a, b) => b.payout - a.payout);
+
   const platformHint: Record<string, string> = {
     stockx: "StockX fees vary by seller level",
     goat: "GOAT fees include location-based charges",
@@ -216,14 +233,16 @@ export default function Calculator() {
               value={salePrice}
               onChange={setSalePrice}
             />
-            {!selectedPlatform.buyerPaysShipping && (
-              <MoneyInput
-                id="shipping-cost"
-                label="Shipping Cost"
-                value={shippingCost}
-                onChange={setShippingCost}
-              />
-            )}
+            <MoneyInput
+              id="shipping-cost"
+              label={
+                selectedPlatform.buyerPaysShipping
+                  ? `Shipping Cost (not charged on ${selectedPlatform.name})`
+                  : "Shipping Cost"
+              }
+              value={shippingCost}
+              onChange={setShippingCost}
+            />
           </div>
 
           <button onClick={calculateProfit} className="btn-primary mt-6">
@@ -263,6 +282,64 @@ export default function Calculator() {
               Enter a purchase and sale price, then hit Calculate to see fees
               and profit.
             </p>
+          )}
+        </div>
+
+        <div className="card p-6 lg:col-span-5">
+          <h2 className="font-semibold text-fg">Compare platforms</h2>
+          <p className="mt-1 text-sm text-fg-muted text-wrap">
+            {sale > 0
+              ? "Same price on every platform, using the options you picked on each tab."
+              : "Enter a sale price to see where you'd keep the most."}
+          </p>
+          {sale > 0 && (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full whitespace-nowrap text-sm tabular-nums">
+                <thead className="text-left text-xs text-fg-muted">
+                  <tr className="border-b border-line/[0.08]">
+                    <th className="py-2 pr-4 font-semibold">Platform</th>
+                    <th className="px-4 py-2 text-right font-semibold">Fee</th>
+                    <th className="px-4 py-2 text-right font-semibold">
+                      You keep
+                    </th>
+                    <th className="py-2 pl-4 text-right font-semibold">
+                      Profit
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line/[0.06]">
+                  {comparison.map(({ platform, fee, payout, profit }) => (
+                    <tr key={platform.id}>
+                      <td className="py-3 pr-4 font-semibold text-fg">
+                        {platform.name}
+                        {payout === comparison[0].payout && (
+                          <span className="pill ml-2 bg-emerald-500/10 text-emerald-300 ring-emerald-500/20">
+                            Best payout
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right text-fg-muted">
+                        {formatCurrency(fee)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-semibold text-fg">
+                        {formatCurrency(payout)}
+                      </td>
+                      <td
+                        className={`py-3 pl-4 text-right font-semibold ${
+                          !purchasePrice
+                            ? "text-fg-subtle"
+                            : profit < 0
+                              ? "text-red-400"
+                              : "text-emerald-400"
+                        }`}
+                      >
+                        {purchasePrice ? formatCurrency(profit) : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>

@@ -21,6 +21,15 @@ export interface Product {
   notes?: string | null;
 }
 
+export interface Expense {
+  id: string;
+  /** "MM-DD-YYYY", like product dates. */
+  date: string;
+  category: string;
+  amount: number;
+  note?: string | null;
+}
+
 /** Shape of a document in the `users` collection. */
 export interface UserDoc {
   displayName?: string | null;
@@ -29,6 +38,7 @@ export interface UserDoc {
   createdAt?: string;
   lastLogin?: string;
   products?: Product[];
+  expenses?: Expense[];
   // Written only by the server (see firestore.rules).
   isPro?: boolean;
   subscriptionId?: string | null;

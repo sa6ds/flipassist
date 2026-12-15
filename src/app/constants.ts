@@ -14,6 +14,16 @@ export const PRODUCT_CATEGORIES = [
   "Collectible",
 ] as const;
 
+export const EXPENSE_CATEGORIES = [
+  "Shipping supplies",
+  "Subscriptions & software",
+  "Travel & mileage",
+  "Equipment",
+  "Advertising",
+  "Authentication & cleaning",
+  "Other",
+] as const;
+
 export const PLATFORMS = [
   "StockX",
   "Goat",

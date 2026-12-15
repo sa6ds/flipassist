@@ -47,6 +47,12 @@ export function dateValue(value?: string | null): number {
   return parseDate(value)?.getTime() ?? 0;
 }
 
+/** Whole calendar days from `start` to `end`. */
+export function daysBetween(start: Date, end: Date): number {
+  // Rounding absorbs the hour gained or lost at daylight saving changes.
+  return Math.round((end.getTime() - start.getTime()) / 86_400_000);
+}
+
 const UNITS: [label: string, seconds: number][] = [
   ["year", 365 * 24 * 3600],
   ["month", 30 * 24 * 3600],
