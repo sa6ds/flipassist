@@ -62,6 +62,17 @@ To run flipassist locally, follow these steps:
 6. Access flipassist in your browser at `http://localhost:3000`.
 
 
+### Demo mode
+
+To try the app with made-up data and no configuration of your own accounts, run:
+
+```shell
+npm run dev:demo
+```
+
+This starts local Firebase emulators (Java 21 or newer required) and the app at `http://localhost:3000`. Click **Log in** and pick **Alex Demo** (Pro, with items) or **Sam New** (an empty free account). Nothing touches the real database, and the data resets each time you stop it. Stop `npm run dev` first. Stripe checkout doesn't work in this mode.
+
+
 ## Configuration
 
 To configure flipassist, you need to set up the following environment variables:
