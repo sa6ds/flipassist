@@ -1,89 +1,62 @@
 import { NextResponse } from "next/server";
-import { getAuth } from "firebase-admin/auth";
-import { initializeApp, getApps } from "firebase-admin/app";
-import { cert } from "firebase-admin/app";
 import Stripe from "stripe";
-import { adminDB } from "@/lib/firebase-admin";
-
-const stripe = new Stripe(process.env.NEXT_PUBLIC_STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-01-27.acacia",
-});
-
-if (!getApps().length) {
-  initializeApp({
-    credential: cert({
-      projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-      clientEmail: process.env.NEXT_PUBLIC_FIREBASE_ADMIN_CLIENT_EMAIL,
-      privateKey: process.env.NEXT_PUBLIC_FIREBASE_ADMIN_PRIVATE_KEY?.replace(
-        /\\n/g,
-        "\n"
-      ),
-    }),
-  });
-}
+import { adminAuth, adminDB } from "@/lib/firebase-admin";
+import { stripe } from "@/lib/stripe";
 
 export async function POST(req: Request) {
+  let userId: string;
+  let customerId: string | undefined;
+
   try {
     const { token } = await req.json();
-    const decodedToken = await getAuth().verifyIdToken(token);
-    const userId = decodedToken.uid;
-
-    const userSnapshot = await adminDB.collection("users").doc(userId).get();
-    const userData = userSnapshot.data();
-
-    if (!userData?.stripeCustomerId) {
-      return NextResponse.json(
-        { error: "No active subscription found" },
-        { status: 404 }
-      );
-    }
-
-    try {
-      // First verify the customer exists
-      const customer = await stripe.customers.retrieve(
-        userData.stripeCustomerId
-      );
-
-      if (customer.deleted) {
-        return NextResponse.json(
-          { error: "Customer no longer exists" },
-          { status: 404 }
-        );
-      }
-
-      const session = await stripe.billingPortal.sessions.create({
-        customer: userData.stripeCustomerId,
-        return_url: `${process.env.NEXT_PUBLIC_BASE_URL}/settings`,
-      });
-
-      return NextResponse.json({ url: session.url });
-    } catch (stripeError) {
-      // Only clear data if customer doesn't exist in Stripe
-      if (stripeError instanceof Error) {
-        if ((stripeError as any).code === "resource_missing") {
-          await adminDB.collection("users").doc(userId).update({
-            stripeCustomerId: null,
-            isPro: false,
-            subscriptionId: null,
-            subscriptionStatus: "canceled",
-          });
-        }
-
-        return NextResponse.json(
-          { error: stripeError.message },
-          { status: 500 }
-        );
-      }
-
-      return NextResponse.json(
-        { error: "Unknown error occurred" },
-        { status: 500 }
-      );
-    }
+    ({ uid: userId } = await adminAuth.verifyIdToken(token));
+    const userData = (await adminDB.collection("users").doc(userId).get()).data();
+    customerId = userData?.stripeCustomerId;
   } catch (error) {
+    console.error("Error verifying portal session request:", error);
     return NextResponse.json(
       { error: "Error creating portal session" },
       { status: 500 }
     );
+  }
+
+  if (!customerId) {
+    return NextResponse.json(
+      { error: "No active subscription found" },
+      { status: 404 }
+    );
+  }
+
+  try {
+    const customer = await stripe.customers.retrieve(customerId);
+    if (customer.deleted) {
+      return NextResponse.json(
+        { error: "Customer no longer exists" },
+        { status: 404 }
+      );
+    }
+
+    const session = await stripe.billingPortal.sessions.create({
+      customer: customerId,
+      return_url: `${process.env.NEXT_PUBLIC_BASE_URL}/settings`,
+    });
+
+    return NextResponse.json({ url: session.url });
+  } catch (error) {
+    // The Stripe customer was removed on Stripe's side: clear our stale link to it.
+    if (
+      error instanceof Stripe.errors.StripeError &&
+      error.code === "resource_missing"
+    ) {
+      await adminDB.collection("users").doc(userId).update({
+        stripeCustomerId: null,
+        isPro: false,
+        subscriptionId: null,
+        subscriptionStatus: "canceled",
+      });
+    }
+
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

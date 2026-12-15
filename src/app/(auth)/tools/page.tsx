@@ -6,6 +6,7 @@ import Footer from "@/app/components/Footer";
 import { useState } from "react";
 import React from "react";
 import { toast } from "react-hot-toast";
+import { auth } from "@/app/Firebase";
 import LinkIcon from "@/app/assets/icons/tools/LinkIcon";
 import UserIcon from "@/app/assets/icons/tools/UserIcon";
 import CreditCardIcon from "@/app/assets/icons/tools/CreditCardIcon";
@@ -364,21 +365,16 @@ export default function ToolsPage() {
     }
 
     try {
-      const response = await fetch("https://api.tinyurl.com/create", {
+      const token = await auth.currentUser?.getIdToken();
+      const response = await fetch("/api/shorten-url", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.NEXT_PUBLIC_TINY_URL_API_KEY}`,
-        },
-        body: JSON.stringify({
-          url: longUrl,
-          domain: "tinyurl.com",
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: longUrl, token }),
       });
 
       const data = await response.json();
-      if (data.data && data.data.tiny_url) {
-        setShortUrl(data.data.tiny_url);
+      if (response.ok && data.url) {
+        setShortUrl(data.url);
         toast.success("URL shortened successfully");
       } else {
         throw new Error("Failed to shorten URL");

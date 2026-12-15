@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// Deploy with: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      // Only the Stripe webhook / API routes (Admin SDK, which bypasses these rules)
+      // may change subscription state.
+      function subscriptionFields() {
+        return ['isPro', 'subscriptionId', 'subscriptionStatus', 'stripeCustomerId', 'downgradeDate'];
+      }
+
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function productCount(data) {
+        return data.get('products', []).size();
+      }
+
+      // Free users can hold at most 15 items. A user over the limit (e.g. just
+      // downgraded) may still save changes that don't grow their inventory.
+      function withinItemLimit() {
+        return resource.data.get('isPro', false) == true
+          || productCount(request.resource.data) <= 15
+          || productCount(request.resource.data) <= productCount(resource.data);
+      }
+
+      allow read: if isOwner();
+
+      allow create: if isOwner()
+        && request.resource.data.get('isPro', false) == false
+        && !request.resource.data.keys().hasAny(['subscriptionId', 'subscriptionStatus', 'stripeCustomerId', 'downgradeDate'])
+        && productCount(request.resource.data) <= 15;
+
+      allow update: if isOwner()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(subscriptionFields())
+        && withinItemLimit();
+
+      allow delete: if isOwner();
+    }
+  }
+}

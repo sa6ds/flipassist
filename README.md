@@ -78,20 +78,20 @@ These variables should be obtained from your Firebase project settings:
 - `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`: Messaging Sender ID of your Firebase project.
 - `NEXT_PUBLIC_FIREBASE_APP_ID`: App ID of your Firebase project.
 - `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID`: Measurement ID of your Firebase project.
-- `NEXT_PUBLIC_FIREBASE_ADMIN_CLIENT_EMAIL`: Admin Client Email of your Firebase project.
-- `NEXT_PUBLIC_FIREBASE_ADMIN_PRIVATE_KEY`: Admin Private Key of your Firebase project.
+- `FIREBASE_ADMIN_CLIENT_EMAIL`: Admin Client Email of your Firebase project.
+- `FIREBASE_ADMIN_PRIVATE_KEY`: Admin Private Key of your Firebase project.
 
 #### TinyURL Configuration
 
-- `NEXT_PUBLIC_TINY_URL_API_KEY`: API Key for the TinyURL service.
+- `TINY_URL_API_KEY`: API Key for the TinyURL service.
 
 #### Stripe Configuration
 
 These variables should be obtained from your Stripe account:
 
 - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`: Publishable Key for your Stripe account.
-- `NEXT_PUBLIC_STRIPE_SECRET_KEY`: Secret Key for your Stripe account.
-- `NEXT_PUBLIC_STRIPE_WEBHOOK_SECRET`: Webhook Secret for Stripe events.
+- `STRIPE_SECRET_KEY`: Secret Key for your Stripe account.
+- `STRIPE_WEBHOOK_SECRET`: Webhook Secret for Stripe events.
 - `NEXT_PUBLIC_STRIPE_MONTHLY_PRICE_ID`: Price ID for the monthly subscription in Stripe.
 - `NEXT_PUBLIC_STRIPE_YEARLY_PRICE_ID`: Price ID for the yearly subscription in Stripe.
 
