@@ -21,6 +21,12 @@ import {
   PRODUCT_CATEGORIES,
   PRODUCT_STATUSES,
 } from "@/app/constants";
+import {
+  nextSort,
+  SORT_OPTIONS,
+  sortProducts,
+  type Sort,
+} from "@/app/utils/sort";
 import { daysHeld, isSold } from "@/app/utils/stats";
 import type { Product } from "@/app/types";
 
@@ -95,6 +101,7 @@ export default function Inventory() {
     isPro,
     isOverLimit,
     addProduct,
+    duplicateProduct,
     updateProduct,
     setStatus: setProductStatus,
     deleteProducts,
@@ -106,6 +113,7 @@ export default function Inventory() {
   const [platform, setPlatform] = useState("");
   const [category, setCategory] = useState("");
   const [age, setAge] = useState("");
+  const [sort, setSort] = useState<Sort | null>(null);
 
   const [form, setForm] = useState<FormState>(null);
   const [selling, setSelling] = useState<Product | null>(null);
@@ -138,7 +146,7 @@ export default function Inventory() {
 
   const filteredProducts = useMemo(() => {
     const search = searchWord.toLowerCase();
-    return products.filter(
+    const matching = products.filter(
       (product) =>
         product.name.toLowerCase().includes(search) &&
         (status === "" || product.status === status) &&
@@ -148,7 +156,8 @@ export default function Inventory() {
         (age === "" ||
           (!isSold(product) && (daysHeld(product) ?? -1) >= parseInt(age))),
     );
-  }, [products, searchWord, status, platform, category, age]);
+    return sortProducts(matching, sort);
+  }, [products, searchWord, status, platform, category, age, sort]);
 
   const selectAll =
     filteredProducts.length > 0 &&
@@ -175,6 +184,20 @@ export default function Inventory() {
       } else {
         console.error("Error saving product:", error);
         toast.error("Couldn't save the product. Please try again.");
+      }
+    }
+  };
+
+  const handleDuplicate = async (product: Product) => {
+    try {
+      await duplicateProduct(product.id);
+      toast.success(`${product.name} duplicated`);
+    } catch (error) {
+      if (error instanceof ItemLimitError) {
+        showLimitReachedToast();
+      } else {
+        console.error("Error duplicating product:", error);
+        toast.error("Couldn't duplicate the item. Please try again.");
       }
     }
   };
@@ -382,6 +405,27 @@ export default function Inventory() {
               options={AGE_FILTERS}
               onChange={setAge}
             />
+            {/* On wide screens the table's column headers do this. */}
+            <select
+              aria-label="Sort"
+              className={`${filterClass(sort !== null)} xl:hidden`}
+              value={sort ? `${sort.key}-${sort.direction}` : ""}
+              onChange={(e) =>
+                setSort(
+                  SORT_OPTIONS.find(
+                    ({ sort: s }) =>
+                      `${s.key}-${s.direction}` === e.target.value,
+                  )?.sort ?? null,
+                )
+              }
+            >
+              <option value="">{sort ? "Default order" : "Sort"}</option>
+              {SORT_OPTIONS.map(({ label, sort: s }) => (
+                <option key={label} value={`${s.key}-${s.direction}`}>
+                  {label}
+                </option>
+              ))}
+            </select>
 
             <div className="mx-1 hidden h-6 w-px bg-white/10 sm:block" />
 
@@ -451,12 +495,15 @@ export default function Inventory() {
                 setForm({ mode: "edit", product })
               }
               handleSell={setSelling}
+              handleDuplicate={handleDuplicate}
               deleteProduct={(id) => setPendingDelete([id])}
               handleSelectProduct={handleSelectProduct}
               selectedProducts={selectedProducts}
               isEditMode={isEditMode}
               selectAll={selectAll}
               handleSelectAll={handleSelectAll}
+              sort={sort}
+              onSort={(key) => setSort((current) => nextSort(current, key))}
             />
 
             <MobileTable
@@ -465,6 +512,7 @@ export default function Inventory() {
                 setForm({ mode: "edit", product })
               }
               handleSell={setSelling}
+              handleDuplicate={handleDuplicate}
               deleteProduct={(id) => setPendingDelete([id])}
               handleSelectProduct={handleSelectProduct}
               selectedProducts={selectedProducts}
